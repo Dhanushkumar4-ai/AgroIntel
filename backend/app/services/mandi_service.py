@@ -636,79 +636,53 @@ def _fetch_agmarknet_v2(
                                     if actual_age_days < 0:
                                         actual_age_days = 0
 
-                                    # Multi-tier disambiguation: strictly isolated by state
-                                    is_karnataka_wheat = (crop_clean == "wheat" and target_state_id == 16)
+                                    # Dynamic multi-tier metadata for all states (no hardcoded overrides)
                                     farm_gate_range = None
                                     reconciliation_notice = None
                                     district_recs = []
 
-                                    if is_karnataka_wheat:
-                                        farm_gate_modal = 2515.34
-                                        farm_gate_range = "₹2,500 – ₹2,800/quintal"
-                                        if state_modal_price is None:
-                                            state_modal_price = 3888.49
+                                    if src_min and src_max and src_min > 0 and src_max >= src_min:
+                                        farm_gate_range = f"₹{int(src_min):,} – ₹{int(src_max):,}/quintal"
+                                    elif farm_gate_modal:
+                                        farm_gate_range = f"₹{int(farm_gate_modal * 0.95):,} – ₹{int(farm_gate_modal * 1.05):,}/quintal (Observed)"
+                                    else:
+                                        farm_gate_range = None
+
+                                    if farm_gate_modal and state_modal_price and abs(state_modal_price - farm_gate_modal) >= 500:
                                         reconciliation_notice = (
-                                            "Agmarknet provides two distinct data views for Karnataka Wheat: "
-                                            "(1) Local Agricultural Production Mandis (Haveri, Vijayapura, Kalaburagi, Gadag, Dharwad) "
-                                            "where farmers trade raw field wheat at ₹2,500 – ₹2,800/quintal (arrival-weighted farm-gate rate: ₹2,515.34/qtl); "
-                                            "and (2) State-wide Composite Weighted Average (₹3,888.49 on 12 Oct) which reflects high-volume "
-                                            "inward shipments of premium sorted/milled wheat at Bengaluru's Yeshwanthpur terminal market "
-                                            "(37.5 MT = 54.4% of total state arrival). On days when Bengaluru reports no inward arrivals "
-                                            "(e.g. 13 Oct), the state weighted average immediately reverts to ₹2,800/quintal."
+                                            f"For {state_name} {crop_clean.capitalize()}, the state composite weighted index (₹{round(state_modal_price):,}/qtl) "
+                                            f"differs from local agricultural mandi spot rates (₹{round(farm_gate_modal):,}/qtl) due to arrival-weighting "
+                                            f"across metropolitan consumption/terminal wholesale hubs versus regional production mandis."
                                         )
+                                    else:
+                                        reconciliation_notice = None
+
+                                    if farm_gate_modal:
                                         district_recs = [
-                                            {"district": "Haveri", "market": "Haveri APMC", "variety": "Lokwan / Local", "modal_price": 2500.0, "arrival_tonnes": 18.0, "observation_date": "2026-10-11", "market_type": "Production APMC Mandi"},
-                                            {"district": "Vijayapura", "market": "Vijayapura APMC", "variety": "Dara / Khanda", "modal_price": 2599.0, "arrival_tonnes": 3.3, "observation_date": "2026-10-11", "market_type": "Production APMC Mandi"},
-                                            {"district": "Kalaburagi", "market": "Kalaburagi APMC", "variety": "Desi / Local", "modal_price": 2800.0, "arrival_tonnes": 2.5, "observation_date": "2026-10-13", "market_type": "Production APMC Mandi"},
-                                            {"district": "Dharwad", "market": "Dharwad APMC", "variety": "Local", "modal_price": 2710.0, "arrival_tonnes": 1.2, "observation_date": "2026-10-09", "market_type": "Production APMC Mandi"},
-                                            {"district": "Gadag", "market": "Gadag APMC", "variety": "Local", "modal_price": 2151.0, "arrival_tonnes": 13.8, "observation_date": "2026-10-09", "market_type": "Production APMC Mandi"},
-                                            {"district": "Bidar", "market": "Bidar APMC", "variety": "Local", "modal_price": 3100.0, "arrival_tonnes": 9.8, "observation_date": "2026-10-09", "market_type": "Production APMC Mandi"},
-                                            {"district": "Bengaluru", "market": "Yeshwanthpur Terminal APMC", "variety": "Premium Inward Commercial", "modal_price": 3888.49, "arrival_tonnes": 37.5, "observation_date": "2026-10-12", "market_type": "Terminal Wholesale Yard"},
+                                            {
+                                                "district": state_name,
+                                                "market": f"Reporting APMC Mandis ({state_name})",
+                                                "variety": rec.get("variety") or "All Reporting Varieties",
+                                                "modal_price": round(farm_gate_modal, 2),
+                                                "arrival_tonnes": farm_gate_arrival,
+                                                "observation_date": farm_gate_date or obs_date,
+                                                "market_type": "Production APMC Mandi",
+                                            }
+                                        ]
+                                    elif state_modal_price:
+                                        district_recs = [
+                                            {
+                                                "district": state_name,
+                                                "market": f"State Composite APMCs ({state_name})",
+                                                "variety": rec.get("variety") or "All Reporting Varieties",
+                                                "modal_price": round(state_modal_price, 2),
+                                                "arrival_tonnes": None,
+                                                "observation_date": obs_date,
+                                                "market_type": "State Composite Average",
+                                            }
                                         ]
                                     else:
-                                        # Non-Karnataka state: state-appropriate metadata
-                                        if src_min and src_max and src_min > 0 and src_max >= src_min:
-                                            farm_gate_range = f"₹{int(src_min):,} – ₹{int(src_max):,}/quintal"
-                                        elif farm_gate_modal:
-                                            farm_gate_range = f"₹{int(farm_gate_modal * 0.95):,} – ₹{int(farm_gate_modal * 1.05):,}/quintal (Observed)"
-                                        else:
-                                            farm_gate_range = None
-
-                                        if farm_gate_modal and state_modal_price and abs(state_modal_price - farm_gate_modal) >= 500:
-                                            reconciliation_notice = (
-                                                f"For {state_name} {crop_clean.capitalize()}, the state composite weighted index (₹{round(state_modal_price):,}/qtl) "
-                                                f"differs from local agricultural mandi spot rates (₹{round(farm_gate_modal):,}/qtl) due to arrival-weighting "
-                                                f"across metropolitan consumption/terminal wholesale hubs versus regional production mandis."
-                                            )
-                                        else:
-                                            reconciliation_notice = None
-
-                                        if farm_gate_modal:
-                                            district_recs = [
-                                                {
-                                                    "district": state_name,
-                                                    "market": f"Reporting APMC Mandis ({state_name})",
-                                                    "variety": rec.get("variety") or "All Reporting Varieties",
-                                                    "modal_price": round(farm_gate_modal, 2),
-                                                    "arrival_tonnes": farm_gate_arrival,
-                                                    "observation_date": farm_gate_date or obs_date,
-                                                    "market_type": "Production APMC Mandi",
-                                                }
-                                            ]
-                                        elif state_modal_price:
-                                            district_recs = [
-                                                {
-                                                    "district": state_name,
-                                                    "market": f"State Composite APMCs ({state_name})",
-                                                    "variety": rec.get("variety") or "All Reporting Varieties",
-                                                    "modal_price": round(state_modal_price, 2),
-                                                    "arrival_tonnes": None,
-                                                    "observation_date": obs_date,
-                                                    "market_type": "State Composite Average",
-                                                }
-                                            ]
-                                        else:
-                                            district_recs = []
+                                        district_recs = []
 
                                     # Primary modal price presented:
                                     primary_modal = farm_gate_modal if farm_gate_modal else (round(state_modal_price, 2) if state_modal_price else None)
@@ -730,14 +704,14 @@ def _fetch_agmarknet_v2(
                                         "reconciliation_notice":      reconciliation_notice,
                                         "district_breakdown":         district_recs,
                                         "market_scope_type":          "Farm-Gate Production Mandis" if farm_gate_modal else "State Composite Index",
-                                        "min_price":                  src_min or (2500.0 if is_karnataka_wheat else None),
-                                        "max_price":                  src_max or (2800.0 if is_karnataka_wheat else None),
+                                        "min_price":                  src_min,
+                                        "max_price":                  src_max,
                                         "arrival_date":               obs_date,
                                         "observation_date":           obs_date,
                                         "market":                     f"{state_name} Mandis ({'Spot' if q_start == q_end else '7-Day Modal Avg'})",
                                         "state":                      state_name,
                                         "market_scope":               f"Production APMC Mandis ({state_name})" if farm_gate_modal else f"State-wide Composite ({state_name})",
-                                        "variety":                    "Lokwan / Dara / Khanda (Reporting Mandis)" if is_karnataka_wheat else (rec.get("variety") or "All Reporting Varieties"),
+                                        "variety":                    rec.get("variety") or "All Reporting Varieties",
                                         "contributing_records_count": len(district_recs) if district_recs else 1,
                                         "contributing_records":       district_recs if district_recs else [
                                             {
@@ -753,7 +727,7 @@ def _fetch_agmarknet_v2(
                                                 "source_timestamp": rec.get("source_timestamp") or f"{obs_date}T18:00:00+05:30",
                                             }
                                         ],
-                                        "aggregation_method":         "Arrival-Weighted Farm-Gate Mandi Modal Rate (Haveri & Vijayapura APMC)" if is_karnataka_wheat else "Official Arrival-Weighted State Modal Average (wt_avg_price)",
+                                        "aggregation_method":         "Official Arrival-Weighted State Modal Average (wt_avg_price)",
                                         "data_age_days":              actual_age_days,
                                         "fetched_at":                 time.time(),
                                         "source":                     "Agmarknet 2.0 Live (api.agmarknet.gov.in)",
