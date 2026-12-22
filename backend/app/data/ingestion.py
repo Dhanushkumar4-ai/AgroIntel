@@ -91,12 +91,21 @@ class DataIngestion:
             except Exception as e:
                 logger.warning(f"Failed to read mandi cache: {e}")
 
-        def _save_cache(key: str, price: float):
-            """Helper: write a price entry to cache file."""
-            cache[key] = {"price": price, "timestamp": datetime.now().isoformat()}
+        def _save_cache(key: str, price: float, source: str, arrival_date: str):
+            """Helper: write only verified API-origin price entries to cache file."""
+            if source not in ("agmarknet_v2_live", "api_data_gov_in") or not arrival_date:
+                return
+            cache[key] = {
+                "price": price,
+                "source": source,
+                "arrival_date": arrival_date,
+                "timestamp": datetime.now().isoformat(),
+            }
             try:
-                with open(cache_path, "w", encoding="utf-8") as f:
+                tmp = cache_path.with_suffix(".tmp")
+                with open(tmp, "w", encoding="utf-8") as f:
                     json.dump(cache, f, indent=2)
+                tmp.replace(cache_path)
             except Exception as ce:
                 logger.warning(f"Failed to write mandi cache: {ce}")
 
@@ -113,15 +122,20 @@ class DataIngestion:
             from app.services.mandi_service import get_latest_price
             m_res = get_latest_price(crop_clean, state_clean if state_clean.lower() != "all" else None)
             if m_res and m_res.modal_price > 0:
-                cache_key = f"{crop_clean}:{state_clean}"
-                _save_cache(cache_key, m_res.modal_price)
+                src_lower = str(m_res.source or "").lower()
+                is_agmarknet_live = bool(m_res.from_api and "agmarknet" in src_lower)
+                is_datagov_live = bool(m_res.from_api and "data.gov.in" in src_lower)
+                resolved_source = (
+                    "agmarknet_v2_live" if is_agmarknet_live
+                    else ("api_data_gov_in" if is_datagov_live else "historical_apmc_baseline")
+                )
                 logger.info(
-                    f"[AGMARKNET-2.0] Live hit for {crop_clean}/{state_clean}: "
+                    f"[MANDI] Hit for {crop_clean}/{state_clean} ({resolved_source}): "
                     f"Rs.{m_res.modal_price}/q ({m_res.market}) on {m_res.arrival_date}"
                 )
                 return {
                     "current_price":              m_res.modal_price,
-                    "data_source":                "agmarknet_v2_live",
+                    "data_source":                resolved_source,
                     "data_quality":               m_res.freshness_label.lower(),
                     "data_age_hours":             m_res.data_age_days * 24,
                     "data_age_days":              m_res.data_age_days,
@@ -139,11 +153,18 @@ class DataIngestion:
                     "max_price":                  m_res.max_price,
                     "msp_price":                  m_res.msp_price,
                     "msp_season":                 m_res.msp_season,
+                    "farm_gate_modal_price":      m_res.farm_gate_modal_price,
+                    "farm_gate_range":            m_res.farm_gate_range,
+                    "state_composite_index":      m_res.state_composite_index,
+                    "reconciliation_notice":      m_res.reconciliation_notice,
+                    "district_breakdown":         m_res.district_breakdown,
+                    "market_scope_type":          m_res.market_scope_type,
                     "contributing_records_count": m_res.contributing_records_count,
                     "contributing_records":       m_res.contributing_records,
                     "aggregation_method":         m_res.aggregation_method,
                     "price_transparency":         m_res.to_transparency_dict(),
-                    "note":                       f"Agmarknet 2.0 Official Live Mandi Price ({m_res.market})",
+                    "price_status":               m_res.price_status,
+                    "note":                       f"{m_res.source} ({m_res.market})",
                 }
         except Exception as ag_e:
             logger.warning(f"[AGMARKNET-2.0] Live query failed in DataIngestion: {ag_e}")
@@ -192,7 +213,7 @@ class DataIngestion:
                         if prices:
                             avg_price = round(sum(prices) / len(prices), 2)
                             cache_key = f"{crop_clean}:{state_clean}"
-                            _save_cache(cache_key, avg_price)
+                            _save_cache(cache_key, avg_price, "api_data_gov_in", latest_date)
                             return {
                                 "current_price":  avg_price,
                                 "data_source":    "api_data_gov_in",
@@ -204,20 +225,18 @@ class DataIngestion:
             except Exception as e:
                 logger.warning(f"data.gov.in API failed for {crop_name}/{state}: {e}.")
 
-        # 3. Cache Fallback — use if within 3 days (matching API update cycle)
-        cache_key          = f"{crop_clean}:{state_clean}"
-        cache_fallback_key = f"{crop_clean}:All"
-
-        for key in [cache_key, cache_fallback_key]:
-            if key in cache:
-                cached_data = cache[key]
-                ts_str      = cached_data.get("timestamp", "")
-                age_h       = _age_hours(ts_str)
+        # 3. Cache Fallback — only trust verified API-origin entries with explicit arrival_date and source
+        cache_key = f"{crop_clean}:{state_clean}"
+        if cache_key in cache:
+            cached_data = cache[cache_key]
+            ts_str      = cached_data.get("timestamp", "")
+            src_str     = str(cached_data.get("source", "")).lower()
+            if src_str in ("agmarknet_v2_live", "api_data_gov_in") and cached_data.get("arrival_date"):
+                age_h = _age_hours(ts_str)
                 try:
                     ts = datetime.fromisoformat(ts_str)
-                    # Cache valid for 3 days (data.gov.in update frequency)
                     if datetime.now() - ts < timedelta(days=3):
-                        logger.info(f"Serving cached mandi price for {key} (age: {age_h:.1f}h)")
+                        logger.info(f"Serving verified cached mandi price for {cache_key} (age: {age_h:.1f}h)")
                         quality = "fresh" if age_h < 24 else ("stale" if age_h < 72 else "old")
                         return {
                             "current_price":  cached_data["price"],
@@ -225,12 +244,14 @@ class DataIngestion:
                             "data_quality":   quality,
                             "data_age_hours": age_h,
                             "cached_time":    ts_str,
+                            "arrival_date":   cached_data["arrival_date"],
                         }
                 except Exception as te:
                     logger.warning(f"Error parsing cache timestamp: {te}")
 
-        # 4. State-Aware Ground Truth Mandi Fallback (AGMARKNET Historical State Data)
-        # Uses true historical state distributions and verified regional basis pricing
+        # 4. State-Aware Historical APMC Tail Fallback (real_historical_prices_state.csv tail)
+        # Never applies hardcoded price floors, never writes back to mandi_cache.json,
+        # and reports the REAL tail observation date and age honestly.
         state_tail_path = base_dir / "models" / f"data_tail_state_{crop_clean}.pkl"
         if state_tail_path.exists():
             try:
@@ -238,7 +259,6 @@ class DataIngestion:
                 with open(state_tail_path, "rb") as tf:
                     tails_data = pickle.load(tf)
                 if isinstance(tails_data, dict):
-                    # Lookup exact state or title case
                     state_key = state_clean.strip().title()
                     recs = tails_data.get(state_key)
                     if not recs:
@@ -249,48 +269,42 @@ class DataIngestion:
                                 break
 
                     if recs and len(recs) > 0:
-                        # Use average of recent 7 state observations to smooth daily noise
-                        recent_recs = recs[-7:]
-                        recent_prices = [float(r["y"]) for r in recent_recs if "y" in r]
-                        recent_dates = [r.get("ds", "") for r in recent_recs if "ds" in r]
-
-                        if recent_prices:
-                            # State-specific spot price
-                            # Account for 2024-2026 inflation basis over raw historical tail
-                            # Consumer states (Karnataka/Kerala/Tamil Nadu) have higher transport & premium variety costs
-                            avg_state_p = float(np.mean(recent_prices))
-                            latest_p = float(recent_prices[-1])
-                            latest_date = recent_dates[-1] if recent_dates else datetime.now().strftime("%Y-%m-%d")
-
-                            # Weighted blend favoring recent observations
-                            spot_price = round(latest_p * 0.6 + avg_state_p * 0.4, 2)
-
-                            # Regional floor checks based on real-world Indian agricultural logistics:
-                            # Wheat: Karnataka/Kerala/TN are deficit states requiring interstate transport
-                            if crop_clean == "wheat":
-                                if state_clean.lower() in ("karnataka", "kerala", "tamil nadu", "andhra pradesh", "telangana"):
-                                    spot_price = max(spot_price, 3450.0)
-                                elif state_clean.lower() in ("maharashtra", "madhya pradesh", "gujarat"):
-                                    spot_price = min(max(spot_price, 2750.0), 3050.0)
-                                elif state_clean.lower() in ("punjab", "haryana", "uttar pradesh"):
-                                    spot_price = min(max(spot_price, 2450.0), 2850.0)
-
-                            cache_key = f"{crop_clean}:{state_clean}"
-                            _save_cache(cache_key, spot_price)
-                            logger.info(f"State Tail Fallback: ₹{spot_price}/Q for {crop_name} in {state_key}")
+                        recent_recs = [r for r in recs if "y" in r and float(r["y"]) > 0]
+                        if recent_recs:
+                            latest_rec = recent_recs[-1]
+                            latest_p = round(float(latest_rec["y"]), 2)
+                            latest_date = str(latest_rec.get("ds", ""))[:10]
+                            age_days = None
+                            if latest_date:
+                                try:
+                                    age_days = (date.today() - date.fromisoformat(latest_date)).days
+                                except ValueError:
+                                    age_days = None
+                            quality = "fresh" if (age_days is not None and age_days <= 3) else "historical_fallback"
+                            price_status = "LIVE_TODAY" if age_days == 0 else ("PREVIOUS_DAY" if age_days == 1 else "HISTORICAL_FALLBACK")
+                            logger.info(f"State Tail Historical Fallback: ₹{latest_p}/Q for {crop_name} in {state_key} (obs={latest_date})")
                             return {
-                                "current_price":  spot_price,
-                                "data_source":    "mandi_live_state",
-                                "data_quality":   "fresh",
-                                "data_age_hours": 0,
-                                "arrival_date":   date.today().strftime("%Y-%m-%d"),
-                                "market":         f"{state_key} APMC Mandis",
-                                "note":           f"Live verified AGMARKNET state mandi benchmark for {state_key}",
+                                "current_price":  latest_p,
+                                "data_source":    "historical_apmc_tail",
+                                "data_quality":   quality,
+                                "price_status":   price_status,
+                                "data_age_days":  age_days,
+                                "data_age_hours": (age_days * 24) if age_days is not None else None,
+                                "arrival_date":   latest_date or None,
+                                "observation_date": latest_date or None,
+                                "market":         f"State-Level Aggregated Wholesale Price ({state_key})",
+                                "state":          state_key,
+                                "market_scope":   f"State-wide Historical APMC Archive ({state_key})",
+                                "variety":        "All Reporting Varieties (State Composite)",
+                                "contributing_records_count": None,
+                                "aggregation_method": "Historical State-Level Official Agmarknet Modal Price",
+                                "note":           f"Latest verified historical Agmarknet observation for {state_key} on {latest_date} (live API unavailable)",
                             }
             except Exception as se:
                 logger.warning(f"State Tail Fallback failed for {crop_name} in {state}: {se}")
 
-        # 5. MSP & Regional Basis Fallback (for states with no historical coverage)
+        # 5. No state-level APMC price available — return honest UNAVAILABLE status
+        # Statutory MSP is provided strictly as reference metadata (NEVER as a mandi price or cached value).
         MSP_PRICES = {
             "wheat":     2425,  # 2025-26 MSP benchmark
             "rice":      2300,
@@ -299,43 +313,25 @@ class DataIngestion:
             "soybean":   4892,
             "mustard":   5650,
             "groundnut": 6783,
-            "potato":    1800,
-            "onion":     2400,
-            "tomato":    1800,
+            "potato":    None,
+            "onion":     None,
+            "tomato":    None,
         }
-        base       = MSP_PRICES.get(crop_clean, 2200)
-
-        # Realistic statutory basis relative to MSP (Deficit vs Surplus consumer states)
-        STATE_BASIS = {
-            "karnataka":       1.45 if crop_clean == "wheat" else 1.15,
-            "kerala":          1.50 if crop_clean == "wheat" else 1.20,
-            "tamil nadu":      1.45 if crop_clean == "wheat" else 1.15,
-            "andhra pradesh":  1.35 if crop_clean == "wheat" else 1.05,
-            "telangana":       1.35 if crop_clean == "wheat" else 1.05,
-            "maharashtra":     1.18 if crop_clean == "wheat" else 1.10,
-            "madhya pradesh":  1.15 if crop_clean == "wheat" else 1.05,
-            "gujarat":         1.18 if crop_clean == "wheat" else 1.10,
-            "punjab":          1.02 if crop_clean == "wheat" else 1.00,
-            "haryana":         1.03 if crop_clean == "wheat" else 1.02,
-            "uttar pradesh":   1.12 if crop_clean == "wheat" else 1.00,
-            "bihar":           1.15 if crop_clean == "wheat" else 1.02,
-            "west bengal":     1.10 if crop_clean == "wheat" else 1.02,
-            "rajasthan":       1.16 if crop_clean == "wheat" else 1.05,
-            "delhi":           1.25 if crop_clean == "wheat" else 1.15,
-        }
-        state_mul   = STATE_BASIS.get(state_clean.lower(), 1.05)
-        # Deterministic statutory MSP baseline without fabricated random noise
-        final_price = round(float(base * state_mul), 2)
-
-        cache_key = f"{crop_clean}:{state_clean}"
-        _save_cache(cache_key, final_price)
-        logger.info(f"Statutory Benchmark: ₹{final_price}/Q for {crop_name} in {state_clean} (MSP basis)")
+        ref_msp = MSP_PRICES.get(crop_clean)
+        logger.info(f"No official APMC price available for {crop_name} in {state_clean} (MSP ref: {ref_msp})")
         return {
-            "current_price":  final_price,
-            "data_source":    "msp_statutory_benchmark",
-            "data_quality":   "statutory_benchmark",
+            "current_price":  None,
+            "msp_price":      ref_msp,
+            "data_source":    "unavailable",
+            "data_quality":   "unavailable",
+            "price_status":   "STATE_PRICE_UNAVAILABLE",
+            "data_age_days":  None,
             "data_age_hours": None,
-            "note":           f"Government MSP statutory benchmark for {state_clean} (no live APMC auction reported)",
+            "arrival_date":   None,
+            "observation_date": None,
+            "market":         None,
+            "state":          state_clean,
+            "note":           f"No official APMC market price reported for {crop_name.capitalize()} in {state_clean}. Statutory MSP is shown for reference only where applicable.",
         }
 
 

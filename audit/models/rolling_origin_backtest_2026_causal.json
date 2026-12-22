@@ -1,0 +1,304 @@
+{
+  "origins": [
+    "2026-01-15",
+    "2026-03-01",
+    "2026-04-15",
+    "2026-06-01",
+    "2026-07-01"
+  ],
+  "horizons": [
+    7,
+    15,
+    30,
+    60,
+    90
+  ],
+  "leak_free_price_range_shift1": true,
+  "results": {
+    "wheat": {
+      "7d": {
+        "n": 25,
+        "xgb_mae": 39.21,
+        "xgb_rmse": 53.61,
+        "xgb_mape_pct": 1.23,
+        "pers_mae": 56.42,
+        "ma7_mae": 38.44,
+        "dir_acc_pct": 76.0,
+        "improvement_over_pers_pct": 30.5,
+        "winner": "MA7"
+      },
+      "15d": {
+        "n": 25,
+        "xgb_mae": 55.46,
+        "xgb_rmse": 67.77,
+        "xgb_mape_pct": 1.72,
+        "pers_mae": 51.95,
+        "ma7_mae": 45.15,
+        "dir_acc_pct": 40.0,
+        "improvement_over_pers_pct": -6.7,
+        "winner": "MA7"
+      },
+      "30d": {
+        "n": 25,
+        "xgb_mae": 53.04,
+        "xgb_rmse": 60.38,
+        "xgb_mape_pct": 1.66,
+        "pers_mae": 62.87,
+        "ma7_mae": 37.58,
+        "dir_acc_pct": 56.0,
+        "improvement_over_pers_pct": 15.6,
+        "winner": "MA7"
+      },
+      "60d": {
+        "n": 25,
+        "xgb_mae": 63.98,
+        "xgb_rmse": 89.14,
+        "xgb_mape_pct": 1.96,
+        "pers_mae": 54.47,
+        "ma7_mae": 46.54,
+        "dir_acc_pct": 44.0,
+        "improvement_over_pers_pct": -17.5,
+        "winner": "MA7"
+      },
+      "90d": {
+        "n": 25,
+        "xgb_mae": 63.24,
+        "xgb_rmse": 78.03,
+        "xgb_mape_pct": 1.95,
+        "pers_mae": 57.69,
+        "ma7_mae": 45.37,
+        "dir_acc_pct": 56.0,
+        "improvement_over_pers_pct": -9.6,
+        "winner": "MA7"
+      }
+    },
+    "rice": {
+      "7d": {
+        "n": 25,
+        "xgb_mae": 47.11,
+        "xgb_rmse": 54.48,
+        "xgb_mape_pct": 1.87,
+        "pers_mae": 34.78,
+        "ma7_mae": 29.58,
+        "dir_acc_pct": 40.0,
+        "improvement_over_pers_pct": -35.5,
+        "winner": "MA7"
+      },
+      "15d": {
+        "n": 25,
+        "xgb_mae": 57.13,
+        "xgb_rmse": 68.04,
+        "xgb_mape_pct": 2.25,
+        "pers_mae": 31.27,
+        "ma7_mae": 29.59,
+        "dir_acc_pct": 48.0,
+        "improvement_over_pers_pct": -82.7,
+        "winner": "MA7"
+      },
+      "30d": {
+        "n": 25,
+        "xgb_mae": 59.22,
+        "xgb_rmse": 66.92,
+        "xgb_mape_pct": 2.36,
+        "pers_mae": 30.36,
+        "ma7_mae": 31.79,
+        "dir_acc_pct": 60.0,
+        "improvement_over_pers_pct": -95.1,
+        "winner": "PERS"
+      },
+      "60d": {
+        "n": 25,
+        "xgb_mae": 78.64,
+        "xgb_rmse": 86.7,
+        "xgb_mape_pct": 3.09,
+        "pers_mae": 31.82,
+        "ma7_mae": 29.74,
+        "dir_acc_pct": 40.0,
+        "improvement_over_pers_pct": -147.2,
+        "winner": "MA7"
+      },
+      "90d": {
+        "n": 25,
+        "xgb_mae": 104.62,
+        "xgb_rmse": 110.05,
+        "xgb_mape_pct": 4.1,
+        "pers_mae": 47.96,
+        "ma7_mae": 46.43,
+        "dir_acc_pct": 16.0,
+        "improvement_over_pers_pct": -118.1,
+        "winner": "MA7"
+      }
+    },
+    "maize": {
+      "7d": {
+        "n": 25,
+        "xgb_mae": 37.44,
+        "xgb_rmse": 46.85,
+        "xgb_mape_pct": 1.58,
+        "pers_mae": 46.73,
+        "ma7_mae": 38.14,
+        "dir_acc_pct": 68.0,
+        "improvement_over_pers_pct": 19.9,
+        "winner": "XGB"
+      },
+      "15d": {
+        "n": 25,
+        "xgb_mae": 43.09,
+        "xgb_rmse": 54.37,
+        "xgb_mape_pct": 1.78,
+        "pers_mae": 53.83,
+        "ma7_mae": 42.85,
+        "dir_acc_pct": 76.0,
+        "improvement_over_pers_pct": 19.9,
+        "winner": "MA7"
+      },
+      "30d": {
+        "n": 25,
+        "xgb_mae": 38.71,
+        "xgb_rmse": 51.56,
+        "xgb_mape_pct": 1.56,
+        "pers_mae": 50.47,
+        "ma7_mae": 38.97,
+        "dir_acc_pct": 68.0,
+        "improvement_over_pers_pct": 23.3,
+        "winner": "XGB"
+      },
+      "60d": {
+        "n": 25,
+        "xgb_mae": 54.1,
+        "xgb_rmse": 65.38,
+        "xgb_mape_pct": 2.16,
+        "pers_mae": 49.02,
+        "ma7_mae": 49.68,
+        "dir_acc_pct": 56.0,
+        "improvement_over_pers_pct": -10.4,
+        "winner": "PERS"
+      },
+      "90d": {
+        "n": 25,
+        "xgb_mae": 46.16,
+        "xgb_rmse": 61.64,
+        "xgb_mape_pct": 1.85,
+        "pers_mae": 54.37,
+        "ma7_mae": 44.72,
+        "dir_acc_pct": 76.0,
+        "improvement_over_pers_pct": 15.1,
+        "winner": "MA7"
+      }
+    },
+    "onion": {
+      "7d": {
+        "n": 25,
+        "xgb_mae": 181.69,
+        "xgb_rmse": 227.66,
+        "xgb_mape_pct": 7.24,
+        "pers_mae": 196.89,
+        "ma7_mae": 170.78,
+        "dir_acc_pct": 52.0,
+        "improvement_over_pers_pct": 7.7,
+        "winner": "MA7"
+      },
+      "15d": {
+        "n": 25,
+        "xgb_mae": 115.89,
+        "xgb_rmse": 139.12,
+        "xgb_mape_pct": 5.11,
+        "pers_mae": 147.0,
+        "ma7_mae": 111.13,
+        "dir_acc_pct": 60.0,
+        "improvement_over_pers_pct": 21.2,
+        "winner": "MA7"
+      },
+      "30d": {
+        "n": 25,
+        "xgb_mae": 123.33,
+        "xgb_rmse": 165.3,
+        "xgb_mape_pct": 4.86,
+        "pers_mae": 145.0,
+        "ma7_mae": 114.88,
+        "dir_acc_pct": 60.0,
+        "improvement_over_pers_pct": 14.9,
+        "winner": "MA7"
+      },
+      "60d": {
+        "n": 25,
+        "xgb_mae": 121.42,
+        "xgb_rmse": 151.02,
+        "xgb_mape_pct": 4.96,
+        "pers_mae": 147.54,
+        "ma7_mae": 99.54,
+        "dir_acc_pct": 72.0,
+        "improvement_over_pers_pct": 17.7,
+        "winner": "MA7"
+      },
+      "90d": {
+        "n": 25,
+        "xgb_mae": 159.81,
+        "xgb_rmse": 208.63,
+        "xgb_mape_pct": 6.05,
+        "pers_mae": 163.5,
+        "ma7_mae": 129.84,
+        "dir_acc_pct": 72.0,
+        "improvement_over_pers_pct": 2.3,
+        "winner": "MA7"
+      }
+    },
+    "potato": {
+      "7d": {
+        "n": 25,
+        "xgb_mae": 67.09,
+        "xgb_rmse": 81.16,
+        "xgb_mape_pct": 3.31,
+        "pers_mae": 74.27,
+        "ma7_mae": 64.15,
+        "dir_acc_pct": 68.0,
+        "improvement_over_pers_pct": 9.7,
+        "winner": "MA7"
+      },
+      "15d": {
+        "n": 25,
+        "xgb_mae": 64.04,
+        "xgb_rmse": 75.74,
+        "xgb_mape_pct": 3.27,
+        "pers_mae": 79.64,
+        "ma7_mae": 63.37,
+        "dir_acc_pct": 64.0,
+        "improvement_over_pers_pct": 19.6,
+        "winner": "MA7"
+      },
+      "30d": {
+        "n": 25,
+        "xgb_mae": 48.92,
+        "xgb_rmse": 57.83,
+        "xgb_mape_pct": 2.44,
+        "pers_mae": 71.42,
+        "ma7_mae": 55.2,
+        "dir_acc_pct": 72.0,
+        "improvement_over_pers_pct": 31.5,
+        "winner": "XGB"
+      },
+      "60d": {
+        "n": 25,
+        "xgb_mae": 57.65,
+        "xgb_rmse": 67.56,
+        "xgb_mape_pct": 2.8,
+        "pers_mae": 81.14,
+        "ma7_mae": 55.89,
+        "dir_acc_pct": 84.0,
+        "improvement_over_pers_pct": 29.0,
+        "winner": "MA7"
+      },
+      "90d": {
+        "n": 25,
+        "xgb_mae": 67.96,
+        "xgb_rmse": 81.13,
+        "xgb_mape_pct": 3.23,
+        "pers_mae": 93.32,
+        "ma7_mae": 65.2,
+        "dir_acc_pct": 84.0,
+        "improvement_over_pers_pct": 27.2,
+        "winner": "MA7"
+      }
+    }
+  }
+}

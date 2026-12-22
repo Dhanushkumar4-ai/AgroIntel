@@ -1,40 +1,31 @@
 {
-  "crop": "potato",
-  "best_algorithm": "state_aware_xgboost",
-  "trained_at": "2026-10-12T15:51:49.809321+00:00",
-  "training_time_seconds": 0.72,
-  "train_samples": 38289,
-  "test_samples": 27830,
-  "holdout_mae": 234.64,
-  "holdout_rmse": 738.95,
-  "holdout_mape": 9.3,
-  "holdout_r2": 0.7061,
-  "multi_horizon_metrics": {
-    "1_day_mae": 234.64,
-    "7_day_mae": 246.37,
-    "15_day_mae": 262.8,
-    "30_day_mae": 293.3
+  "mode": "residual_return",
+  "eval_split": "2026 out-of-sample (trained < 2026-01-01)",
+  "max_training_date": "2026-12-22",
+  "trained_at": "2026-12-22T14:37:46.171221+00:00",
+  "state_aware": {
+    "mae": 90.24,
+    "rmse": 152.1,
+    "mape": 4.33,
+    "r2": 0.9829
   },
-  "all_candidates": {
-    "state_aware_xgboost": {
-      "mae": 234.64,
-      "rmse": 738.95,
-      "mape": 9.3,
-      "r2": 0.7061
-    },
-    "crop_only_xgboost": {
-      "mae": 219.78,
-      "rmse": 735.39,
-      "mape": 8.67,
-      "r2": 0.7089
-    },
-    "naive_lag1": {
-      "mae": 120.44,
-      "rmse": 222.06,
-      "mape": 5.68,
-      "r2": 0.9735
-    }
-  },
-  "state_count": 30,
-  "candidate_model_file": "xgboost_state_potato.pkl"
+  "persistence_mae_1d": 113.69,
+  "beats_persistence_1d": true,
+  "total_records": 65110,
+  "test_samples": 9808,
+  "states_covered": 31,
+  "feature_cols": [
+    "state_enc",
+    "d_1_7",
+    "d_1_14",
+    "d_1_30",
+    "r7_ratio",
+    "r30_ratio",
+    "vol_ratio",
+    "day_of_year",
+    "month",
+    "day_of_week",
+    "year",
+    "black_swan"
+  ]
 }

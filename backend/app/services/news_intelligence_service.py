@@ -309,6 +309,191 @@ def parse_publication_date(raw_date_str: str) -> Tuple[Optional[str], bool]:
     return None, True
 
 
+_CROP_ALIAS_MAP = {
+    "rice": {"rice", "paddy", "dhan", "basmati"},
+    "paddy": {"rice", "paddy", "dhan", "basmati"},
+    "wheat": {"wheat", "gehu", "gehun", "lokwan"},
+    "maize": {"maize", "corn", "makka"},
+    "onion": {"onion", "pyaz", "kanda"},
+    "potato": {"potato", "aloo", "batata"},
+}
+
+
+def _parse_event_datetime(evt: Dict[str, Any]) -> Optional[datetime]:
+    for key in ("published_at", "pub_date", "event_date", "date"):
+        val = evt.get(key)
+        if not val or str(val).strip().lower() in ("none", "null", ""):
+            continue
+        s = str(val).strip()
+        try:
+            dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            pass
+        try:
+            from email.utils import parsedate_to_datetime
+            dt = parsedate_to_datetime(s)
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            pass
+        if len(s) >= 10:
+            try:
+                dt = datetime.strptime(s[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                return dt
+            except Exception:
+                pass
+    return None
+
+
+def _normalize_headline_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (title or "").lower())[:90]
+
+
+def _event_matches_crop(evt: Dict[str, Any], target_crop: str) -> bool:
+    tc = target_crop.strip().lower()
+    aliases = _CROP_ALIAS_MAP.get(tc, {tc})
+    raw_crops = []
+    if evt.get("crop"):
+        raw_crops.append(str(evt["crop"]).strip().lower())
+    if isinstance(evt.get("crops"), list):
+        raw_crops.extend(str(c).strip().lower() for c in evt["crops"] if c)
+    # Explicit crop field match
+    for c in raw_crops:
+        if any(a == c or re.search(rf"\b{re.escape(a)}\b", c) for a in aliases):
+            return True
+    # Also check title/headline for explicit mention when crop field is missing or general
+    text = f"{evt.get('title', '')} {evt.get('description', '')}".lower()
+    if any(re.search(rf"\b{re.escape(a)}\b", text) for a in aliases):
+        # Ensure we don't accidentally label another crop's headline as matching unless our crop is genuinely named
+        return True
+    return False
+
+
+def _event_matches_geography(evt: Dict[str, Any], target_state: Optional[str]) -> bool:
+    if not target_state or target_state.strip().lower() in ("all", "all india", "national"):
+        return True
+    ts = target_state.strip().lower()
+    scope = str(evt.get("geographic_scope") or "").strip().upper()
+    art_states = []
+    if evt.get("state"):
+        art_states.append(str(evt["state"]).strip().lower())
+    if isinstance(evt.get("states"), list):
+        art_states.extend(str(s).strip().lower() for s in evt["states"] if s)
+    # Exact state match
+    if any(ts in s or s in ts for s in art_states if s not in ("national", "all", "india", "international", "")):
+        return True
+    # Allow explicit NATIONAL or INTERNATIONAL events only (already gated by strict crop match!)
+    if scope in ("NATIONAL", "INTERNATIONAL"):
+        return True
+    if not art_states or all(s in ("national", "all", "india", "international", "") for s in art_states):
+        return True
+    # Unrelated specific state (e.g. Punjab-only event when querying Karnataka)
+    return False
+
+
+def filter_relevant_news_events(
+    events: List[Dict[str, Any]],
+    target_crop: str,
+    target_state: Optional[str] = None,
+    as_of_date: Optional[datetime] = None,
+    max_age_days: float = 14.0,
+    min_composite_score: float = 45.0,
+    max_results: int = 5,
+) -> tuple:
+    """
+    Strict, scientifically grounded news relevance filter:
+      1. Deduplicates identical headlines & canonical URLs.
+      2. Requires valid parsed publication date (rejects undated & future-dated).
+      3. Enforces recency window (default <= 14 days).
+      4. Requires explicit crop relevance (with canonical aliases e.g. paddy<->rice).
+      5. Enforces geographic scope (matching state, NATIONAL, or crop-relevant INTERNATIONAL).
+      6. Scores with true as_of_date & requires composite_score >= min_composite_score.
+    Returns (filtered_top_events, filter_audit_stats).
+    """
+    ref_dt = as_of_date if as_of_date else datetime.now(timezone.utc)
+    if ref_dt.tzinfo is None:
+        ref_dt = ref_dt.replace(tzinfo=timezone.utc)
+
+    stats = {
+        "total_checked": len(events),
+        "excluded_duplicates": 0,
+        "excluded_undated": 0,
+        "excluded_future": 0,
+        "excluded_stale": 0,
+        "excluded_wrong_crop": 0,
+        "excluded_wrong_state": 0,
+        "excluded_low_score": 0,
+        "kept_count": 0,
+        "max_age_days": max_age_days,
+        "min_composite_score": min_composite_score,
+        "latest_event_date": None,
+    }
+
+    seen_headlines = set()
+    seen_urls = set()
+    kept = []
+
+    for evt in events:
+        if not isinstance(evt, dict):
+            continue
+
+        # 1. Deduplication by normalized headline and canonical URL
+        h_key = _normalize_headline_key(str(evt.get("title") or ""))
+        u_key = str(evt.get("url") or evt.get("link") or "").strip().lower()
+        if (h_key and h_key in seen_headlines) or (u_key and u_key in seen_urls):
+            stats["excluded_duplicates"] += 1
+            continue
+        if h_key:
+            seen_headlines.add(h_key)
+        if u_key:
+            seen_urls.add(u_key)
+
+        # 2. Publication date parsing & recency gate
+        pub_dt = _parse_event_datetime(evt)
+        if pub_dt is None:
+            stats["excluded_undated"] += 1
+            continue
+        age_days = (ref_dt - pub_dt).total_seconds() / 86400.0
+        if age_days < -1.0:
+            stats["excluded_future"] += 1
+            continue
+        age_days = max(0.0, age_days)
+        pub_iso = pub_dt.date().isoformat()
+        if stats["latest_event_date"] is None or pub_iso > stats["latest_event_date"]:
+            stats["latest_event_date"] = pub_iso
+        if age_days > max_age_days:
+            stats["excluded_stale"] += 1
+            continue
+
+        # 3. Strict explicit crop match
+        if not _event_matches_crop(evt, target_crop):
+            stats["excluded_wrong_crop"] += 1
+            continue
+
+        # 4. Geographic scope check
+        if not _event_matches_geography(evt, target_state):
+            stats["excluded_wrong_state"] += 1
+            continue
+
+        # 5. Composite score with REAL publication date & age_days
+        evt_copy = dict(evt)
+        evt_copy["published_at"] = pub_dt.isoformat()
+        evt_copy["age_days"] = round(age_days, 2)
+        sc_res = calculate_article_relevance_score(
+            evt_copy, target_crop=target_crop, target_state=target_state, as_of_date=ref_dt
+        )
+        if sc_res["composite_score"] < min_composite_score:
+            stats["excluded_low_score"] += 1
+            continue
+
+        evt_copy["relevance_score"] = sc_res
+        kept.append(evt_copy)
+
+    kept.sort(key=lambda x: x["relevance_score"]["composite_score"], reverse=True)
+    stats["kept_count"] = len(kept)
+    return kept[:max_results], stats
+
+
 def generate_local_search_queries(state: str, district: str, crop: str = None, season: str = None) -> List[str]:
     """Generate dynamic local and state-level agricultural search query terms."""
     queries = []

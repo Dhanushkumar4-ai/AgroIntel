@@ -160,3 +160,101 @@ def make_decision(
         reason_summary=decision_reason,
         reasons=reasons,
     )
+
+
+def evaluate_market_advisory(
+    crop: str,
+    current_price: float,
+    predicted_price: float,
+    horizon_days: int = 30,
+    data_age_days: int = None,
+    forecast_available: bool = True,
+    recent_cv_7: float = None,
+) -> Dict[str, Any]:
+    """
+    Authoritative, single-source SELL / HOLD / WAIT market advisory engine.
+    Shared by Price Prediction and Farmer Advisory endpoints so decisions always agree.
+
+    High-volatility uncertainty rule (calibrated from empirical p95 CV_7 across active series):
+      - Grains (wheat, rice, maize): CV_7 p95 = 0.120 -> high-volatility threshold = 0.20 (20%)
+      - Perishables (onion, potato): CV_7 p95 = 0.187 -> high-volatility threshold = 0.25 (25%)
+    When recent 7-day CV meets or exceeds the threshold, HOLD is downgraded to WAIT with an
+    explicit volatility warning. SELL remains protective against forecasted declines.
+    """
+    if not forecast_available or current_price is None or predicted_price is None or current_price <= 0:
+        return {
+            "decision": None,
+            "reason": "A reliable forecast is currently unavailable for this crop.",
+            "percent_change": None,
+            "storage_cost_pct": None,
+            "net_expected_change": None,
+            "uncertainty_threshold": None,
+            "volatility_warning": None,
+            "recent_cv_7": None,
+        }
+
+    high_perishability = {"onion", "potato"}
+    crop_l = str(crop).lower().strip()
+    monthly_holding_rate = 4.0 if crop_l in high_perishability else 2.0
+    storage_cost_pct = round((horizon_days / 30.0) * monthly_holding_rate, 2)
+    percent_change = round(((predicted_price - current_price) / current_price) * 100.0, 2)
+    net_expected_change = round(percent_change - storage_cost_pct, 2)
+    uncertainty_threshold = 5.0 if crop_l in high_perishability else 3.0
+    high_vol_threshold = 0.25 if crop_l in high_perishability else 0.20
+
+    volatility_warning = None
+    if recent_cv_7 is not None and recent_cv_7 >= high_vol_threshold:
+        volatility_warning = (
+            f"Recent 7-day market prices show unusually high volatility ({recent_cv_7 * 100:.1f}% CV). "
+            "Forecast uncertainty is elevated; caution is advised."
+        )
+
+    if data_age_days is not None and data_age_days > 14:
+        decision = "WAIT"
+        reason = (
+            f"The latest mandi price observation is {data_age_days} days old. "
+            "Check again when updated market data is available before trading."
+        )
+    elif net_expected_change > uncertainty_threshold:
+        if volatility_warning:
+            decision = "WAIT"
+            reason = (
+                f"Prices are forecast to rise ({percent_change:+.1f}%) over {horizon_days} days, "
+                f"but recent 7-day price volatility is unusually high ({recent_cv_7 * 100:.1f}% CV). "
+                "Waiting for more stable market signals is recommended."
+            )
+        else:
+            decision = "HOLD"
+            reason = (
+                f"Prices are forecast to rise ({percent_change:+.1f}%) over {horizon_days} days, "
+                f"exceeding estimated holding costs ({storage_cost_pct:.1f}%). Future prices are not guaranteed."
+            )
+    elif percent_change <= -uncertainty_threshold:
+        decision = "SELL"
+        reason = (
+            f"Prices are expected to decline ({percent_change:.1f}%) over the {horizon_days}-day horizon, "
+            "so selling now at current market rates is recommended to reduce downside risk."
+        )
+    else:
+        decision = "SELL" if net_expected_change < 0 else "WAIT"
+        if decision == "SELL":
+            reason = (
+                f"The projected change ({percent_change:+.1f}%) does not cover estimated holding costs "
+                f"({storage_cost_pct:.1f}%), so selling now may be preferable."
+            )
+        else:
+            reason = (
+                f"Projected price movement ({percent_change:+.1f}%) remains within normal market uncertainty bounds, "
+                "so waiting for clearer signals is recommended."
+            )
+
+    return {
+        "decision": decision,
+        "reason": reason,
+        "percent_change": percent_change,
+        "storage_cost_pct": storage_cost_pct,
+        "net_expected_change": net_expected_change,
+        "uncertainty_threshold": uncertainty_threshold,
+        "volatility_warning": volatility_warning,
+        "recent_cv_7": round(float(recent_cv_7), 4) if recent_cv_7 is not None else None,
+    }

@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-10-12T17:58:38.948254+00:00",
-  "total_agricultural_events": 870,
-  "total_event_clusters": 432,
-  "verified_events_count": 165,
-  "corroborated_events_count": 445,
-  "single_source_events_count": 260,
+  "timestamp": "2026-12-22T12:58:15.403110+00:00",
+  "total_agricultural_events": 883,
+  "total_event_clusters": 562,
+  "verified_events_count": 161,
+  "corroborated_events_count": 531,
+  "single_source_events_count": 191,
   "conflicting_events_count": 0,
-  "verified_clusters_count": 14,
-  "single_source_clusters_count": 173,
+  "verified_clusters_count": 18,
+  "single_source_clusters_count": 159,
   "raw_articles_evaluated": 5000,
-  "non_agricultural_noise_excluded": 4130
+  "non_agricultural_noise_excluded": 4117
 }

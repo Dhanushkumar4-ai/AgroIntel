@@ -72,6 +72,9 @@ def get_combined_advisory(request: AdvisoryRequest):
 
     # 4. Step 3: Authoritative State-Aware Price Forecast
     # CRITICAL: Each crop uses ONLY its own validated model. No cross-crop substitution.
+    from app.services.availability_service import get_state_availability
+    market_availability = get_state_availability(target_crop_lower, canon_state) if target_crop_lower in PRICE_PREDICTION_CROPS else None
+
     if target_crop_lower in PRICE_PREDICTION_CROPS:
         price_result = predict_price(
             crop=target_crop_lower,
@@ -80,10 +83,13 @@ def get_combined_advisory(request: AdvisoryRequest):
         )
         curr_p = price_result.get("current_price")
         pred_p = price_result.get("predicted_price")
-        # Use forecast decision only if the forecast actually succeeded
+        # Preserve non-actionable WAIT when historical freshness guard flags an unreliable gap
         if price_result.get("available", False) and pred_p is not None:
             decision_action = price_result.get("recommendation")  # SELL / HOLD / WAIT
             decision_reason = price_result.get("recommendation_reason", "")
+        elif price_result.get("status") in ("UNRELIABLE_HISTORY_GAP", "INSUFFICIENT_STATE_DATA"):
+            decision_action = "WAIT"
+            decision_reason = price_result.get("recommendation_reason", "Historical data is insufficient for a reliable forecast.")
         else:
             decision_action = None
             decision_reason = "A reliable 30-day price forecast is currently unavailable for this crop."
@@ -110,7 +116,7 @@ def get_combined_advisory(request: AdvisoryRequest):
     expl = rec_top1.get("nlp_explanation", {})
     season_friendly_map = {"kharif": "Rainy Season", "rabi": "Winter Season", "zaid": "Summer Season", "summer": "Summer Season", "whole year": "Whole Year"}
     friendly_season_label = season_friendly_map.get(str(request.season).lower(), request.season)
-    why_text = expl.get("why_recommended") or f"{top_crop_name} is recommended for the {friendly_season_label} in {canon_district}."
+    why_text = (expl.get("why_recommended") if isinstance(expl, dict) else expl) or f"{top_crop_name} is recommended for the {friendly_season_label} in {canon_district}."
 
     if pred_p and curr_p:
         change_pct = round(((pred_p - curr_p) / curr_p) * 100.0, 1)
@@ -129,6 +135,8 @@ def get_combined_advisory(request: AdvisoryRequest):
     price_prediction_block = {
         "crop": target_crop,
         "forecast_available": price_result.get("available", False),
+        "availability_status": market_availability.get("status") if market_availability else ("UNSUPPORTED_CROP" if target_crop_lower not in PRICE_PREDICTION_CROPS else None),
+        "availability_reason": market_availability.get("reason") if market_availability else None,
         "current_price": curr_p,
         "predicted_30d_avg": pred_p,  # null when no forecast
         "decision": decision_action,  # null when no forecast — NEVER default HOLD

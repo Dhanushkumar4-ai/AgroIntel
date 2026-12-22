@@ -231,14 +231,14 @@ def _predict_state_aware_xgboost(bundle: dict, crop: str, state: str, live_curre
     tails = bundle.get("data_tail_state") or {}
 
     if not model or not encoder:
-        return None, "CROP_ONLY", "National Crop Model Fallback", 0
+        return None, "CROP_ONLY", "National Crop Model Fallback", 0, None
 
     from app.ml.build_state_dataset import _norm_state
     norm_st = _norm_state(state) if state else "Maharashtra"
 
     classes = list(encoder.classes_)
     if norm_st not in classes:
-        return None, "CROP_ONLY", f"National Crop Model Fallback ({state})", 0
+        return None, "CROP_ONLY", f"National Crop Model Fallback ({state})", 0, None
 
     state_enc = int(encoder.transform([norm_st])[0])
 
@@ -260,24 +260,116 @@ def _predict_state_aware_xgboost(bundle: dict, crop: str, state: str, live_curre
         forecast_scope = f"National Crop Model Fallback ({norm_st})"
 
     st_tail = tails.get(norm_st, [])
+    tail_latest_date = None
+    tail_gap_days = None
     if st_tail and len(st_tail) >= 15:
         recent_prices = [float(r["y"]) for r in st_tail]
-        # Extract price_range values from tail (avg of available)
-        tail_price_ranges = [float(r.get("price_range", 0)) for r in st_tail]
-        avg_price_range = float(np.mean(tail_price_ranges)) if tail_price_ranges else 0.0
-        # Extract rolling_std_7 seed from recent tail observations
+        raw_tail_dates = [str(r.get("ds", ""))[:10] for r in st_tail]
+        tail_latest_date = raw_tail_dates[-1] if raw_tail_dates else None
+        # Causal lagged price_range: use the last observed non-null spread (never unlagged target day)
+        tail_price_ranges = [float(r.get("price_range", 0)) for r in st_tail if r.get("price_range") is not None]
+        last_lagged_price_range = tail_price_ranges[-1] if tail_price_ranges else 0.0
         seed_prices = np.array(recent_prices[-7:])
         seed_rolling_std_7 = float(np.std(seed_prices)) if len(seed_prices) >= 2 else 0.0
     else:
         base_p = float(live_current_price) if live_current_price else 2000.0
         recent_prices = [base_p] * 30
-        avg_price_range = 0.0
+        raw_tail_dates = []
+        last_lagged_price_range = 0.0
         seed_rolling_std_7 = 0.0
 
+    origin_dt = target_date - timedelta(days=1)
+    if tail_latest_date:
+        try:
+            tail_dt = date.fromisoformat(tail_latest_date)
+            tail_gap_days = (origin_dt - tail_dt).days
+        except ValueError:
+            tail_gap_days = None
+
+    stale_historical_tail = bool(tail_gap_days is not None and tail_gap_days > 3)
     if live_current_price and live_current_price > 0:
-        recent_prices[-1] = float(live_current_price)
+        if stale_historical_tail:
+            # Do NOT silently overwrite the October record; append the verified live observation
+            recent_prices.append(float(live_current_price))
+            raw_tail_dates.append(origin_dt.isoformat())
+        elif tail_latest_date and tail_latest_date < origin_dt.isoformat():
+            recent_prices.append(float(live_current_price))
+            raw_tail_dates.append(origin_dt.isoformat())
+        else:
+            recent_prices[-1] = float(live_current_price)
+
+    # ── Mandatory Per-Series Historical Freshness Validation ─────────────────
+    def _span_days(d_str: str):
+        if not d_str:
+            return None
+        try:
+            return (origin_dt - date.fromisoformat(d_str)).days
+        except Exception:
+            return None
+
+    lag_1_date = raw_tail_dates[-1] if raw_tail_dates else None
+    lag_7_date = raw_tail_dates[-7] if len(raw_tail_dates) >= 7 else None
+    lag_30_date = raw_tail_dates[-30] if len(raw_tail_dates) >= 30 else None
+    lag_7_span = _span_days(lag_7_date)
+    lag_30_span = _span_days(lag_30_date)
+
+    recent_7_gaps = []
+    if len(raw_tail_dates) >= 2:
+        last_8 = raw_tail_dates[-8:]
+        for a, b in zip(last_8, last_8[1:]):
+            try:
+                recent_7_gaps.append((date.fromisoformat(b) - date.fromisoformat(a)).days)
+            except Exception:
+                pass
+    max_gap_last_7 = max(recent_7_gaps) if recent_7_gaps else None
+
+    freshness_issues = []
+    if len(raw_tail_dates) < 15:
+        freshness_issues.append(f"insufficient_observations ({len(raw_tail_dates)} < 15)")
+    if tail_gap_days is not None and tail_gap_days > 14:
+        freshness_issues.append(f"tail_gap_days={tail_gap_days}d (>14d)")
+    if max_gap_last_7 is not None and max_gap_last_7 > 14:
+        freshness_issues.append(f"max_gap_last_7={max_gap_last_7}d (>14d)")
+    if lag_7_span is not None and lag_7_span > 21:
+        freshness_issues.append(f"lag_7_span_days={lag_7_span}d (>21d)")
+    if lag_30_span is not None and lag_30_span > 65:
+        freshness_issues.append(f"lag_30_span_days={lag_30_span}d (>65d)")
+
+    history_sufficient = len(freshness_issues) == 0
 
     prices = list(recent_prices)
+    feature_trace = {
+        "state_norm": norm_st,
+        "state_enc": state_enc,
+        "tail_latest_date": tail_latest_date,
+        "origin_date": origin_dt.isoformat(),
+        "tail_gap_days": tail_gap_days,
+        "stale_historical_tail": stale_historical_tail,
+        "max_gap_last_7": max_gap_last_7,
+        "lag_7_span_days": lag_7_span,
+        "lag_30_span_days": lag_30_span,
+        "history_sufficient": history_sufficient,
+        "freshness_issues": freshness_issues,
+        "lag_1_price": round(prices[-1], 2),
+        "lag_1_date": lag_1_date,
+        "lag_7_price": round(prices[-7], 2) if len(prices) >= 7 else round(prices[-1], 2),
+        "lag_7_date": lag_7_date,
+        "lag_14_price": round(prices[-14], 2) if len(prices) >= 14 else round(prices[-1], 2),
+        "lag_14_date": raw_tail_dates[-14] if len(raw_tail_dates) >= 14 else None,
+        "lag_30_price": round(prices[-30], 2) if len(prices) >= 30 else round(prices[-1], 2),
+        "lag_30_date": lag_30_date,
+        "rolling_7": round(float(np.mean(prices[-7:])), 2),
+        "rolling_30": round(float(np.mean(prices[-30:])), 2),
+        "rolling_std_7": round(float(np.std(prices[-7:])) if len(prices) >= 2 else seed_rolling_std_7, 2),
+        "price_range_lagged": round(last_lagged_price_range, 2),
+        "model_artifact": f"xgboost_state_{crop}.pkl",
+        "model_executed": False,
+    }
+    if not history_sufficient:
+        logger.warning(f"[FRESHNESS GUARD] Blocked unreliable forecast for {crop}/{norm_st}: {freshness_issues}")
+        return [], model_level, forecast_scope, state_enc, feature_trace
+    is_residual_return = isinstance(model, dict) and model.get("mode") == "residual_return"
+    xgb_estimator = model["model"] if is_residual_return else model
     predictions = []
     current_dt = target_date
 
@@ -288,27 +380,42 @@ def _predict_state_aware_xgboost(bundle: dict, crop: str, state: str, live_curre
         l30 = prices[-30] if len(prices) >= 30 else prices[-1]
         r7  = float(np.mean(prices[-7:]))
         r30 = float(np.mean(prices[-30:]))
-        # rolling_std_7: std of last 7 prices (uses only past predictions)
         rolling_std_7 = float(np.std(prices[-7:])) if len(prices) >= 2 else seed_rolling_std_7
-        # price_range: use historical avg price range for this state-crop
-        price_range = avg_price_range
+        price_range = last_lagged_price_range
         d_year = current_dt.timetuple().tm_yday
         month  = current_dt.month
         d_week = current_dt.weekday()
         year   = current_dt.year
         bs     = is_black_swan_period(current_dt)
 
-        # 14 features — matching retrained model exactly
-        feats = np.array([[state_enc, l1, l7, l14, l30, r7, r30,
-                           rolling_std_7, price_range,
-                           d_year, month, d_week, year, bs]])
-        pred_val = float(model.predict(feats)[0])
+        if is_residual_return:
+            # Validated scale-invariant residual-return features (immune to 2024-2026 price regime shift)
+            feats = np.array([[
+                state_enc,
+                (l1 - l7) / max(l7, 1.0),
+                (l1 - l14) / max(l14, 1.0),
+                (l1 - l30) / max(l30, 1.0),
+                (l1 - r7) / max(r7, 1.0),
+                (l1 - r30) / max(r30, 1.0),
+                rolling_std_7 / max(r7, 1.0),
+                d_year, month, d_week, year, bs
+            ]])
+            pred_ret = float(xgb_estimator.predict(feats)[0])
+            pred_val = max(50.0, l1 * (1.0 + pred_ret))
+        else:
+            # Legacy 14 raw-level causal features
+            feats = np.array([[state_enc, l1, l7, l14, l30, r7, r30,
+                               rolling_std_7, price_range,
+                               d_year, month, d_week, year, bs]])
+            pred_val = float(xgb_estimator.predict(feats)[0])
+        feature_trace["model_executed"] = True
+        feature_trace["model_mode"] = "residual_return" if is_residual_return else "raw_level"
 
         predictions.append(pred_val)
         prices.append(pred_val)
         current_dt += timedelta(days=1)
 
-    return predictions, model_level, forecast_scope, state_enc
+    return predictions, model_level, forecast_scope, state_enc, feature_trace
 
 
 
@@ -396,17 +503,15 @@ def predict_price(crop: str, state: str = "All", horizon_days: int = 30) -> dict
         and SELL/HOLD/WAIT advisory with reasoning.
 
     SCIENTIFIC NOTE:
-        Trained features: lag_1, lag_7, lag_14, lag_30, rolling_mean_7, rolling_mean_30,
-        month, season, monthly_avg_temp, monthly_total_rainfall, black_swan.
-        State is NOT a model feature. ML forecast is crop-level (same across states).
-        Current Mandi price DOES vary by state (separate cache key per crop:state).
+        State-Aware XGBoost models use 14 causal features (including state_enc and lagged
+        price_range.shift(1)) trained on state-level APMC records (2019-2026).
+        Current Mandi price is fetched live from Agmarknet 2.0 (statewise_price_arrival_sp).
     """
     crop = crop.lower()
     if crop not in CROPS:
         raise ValueError(f"Unsupported crop: '{crop}'. Choose from: {list(CROPS.keys())}")
 
     bundle = _load_models(crop)
-    target_date = date.today() + timedelta(days=1)
     recent_prices = _get_recent_prices(bundle["data_tail"])
     
     # ── Fetch Live Mandi Data ──────────────────────────────────────────────────
@@ -421,15 +526,19 @@ def predict_price(crop: str, state: str = "All", horizon_days: int = 30) -> dict
     if observation_date_str and "T" in str(observation_date_str):
         observation_date_str = str(observation_date_str).split("T")[0]
 
-    # Compute data age in days
+    # Compute data age & anchor forecast origin directly to observation_date (Day 1 = origin + 1 day)
     data_age_days = None
+    origin_date = date.today()
     if observation_date_str:
         try:
             from datetime import datetime as _dt
             obs_d = _dt.strptime(str(observation_date_str), "%Y-%m-%d").date()
             data_age_days = (date.today() - obs_d).days
+            if obs_d <= date.today():
+                origin_date = obs_d
         except Exception:
             pass
+    target_date = origin_date + timedelta(days=1)
 
     if data_age_days is None:
         age_h = live_data.get("data_age_hours")
@@ -439,9 +548,101 @@ def predict_price(crop: str, state: str = "All", horizon_days: int = 30) -> dict
     market_name = live_data.get("market") or state or "National"
 
     # ── Try State-Aware XGBoost Model first ──────────────────────────────────
-    state_preds, model_level, forecast_scope, state_enc = _predict_state_aware_xgboost(
+    is_specific_state = bool(state and state.strip().lower() not in ("all", "all india", "national"))
+    state_preds, model_level, forecast_scope, state_enc, feature_trace = _predict_state_aware_xgboost(
         bundle, crop, state, live_current_price, target_date, horizon_days
     )
+
+    # Do NOT silently substitute a legacy national model when a specific state lacks historical data
+    if is_specific_state and model_level == "CROP_ONLY" and state_preds is None:
+        wait_reason = (
+            f"State-specific APMC price history for {crop.capitalize()} in {state} is insufficient "
+            f"to generate a reliable state-level forecast. No national estimate is substituted as a "
+            f"state price. Select another state or view the Historical Verification Demo."
+        )
+        return {
+            "available":             False,
+            "crop":                  crop,
+            "state":                 state,
+            "status":                "INSUFFICIENT_STATE_DATA",
+            "current_price":         round(float(live_current_price), 2) if live_current_price else None,
+            "predicted_price":       None,
+            "percent_change":        None,
+            "predictions":           [],
+            "historical_series":     [],
+            "forecast_series":       [],
+            "date_labels":           [],
+            "recommendation":        "WAIT",
+            "recommendation_reason": wait_reason,
+            "advisory":              {"decision": "WAIT", "reason": wait_reason},
+            "best_model":            "None",
+            "model_comparison":      {},
+            "message":               wait_reason,
+            "black_swan_warning":    None,
+            "observation_date":      observation_date_str or None,
+            "forecast_origin_date":  origin_date.isoformat() if observation_date_str else None,
+            "prediction_start":      target_date.isoformat() if observation_date_str else None,
+            "market_name":           market_name if live_current_price else None,
+            "data_age_days":         data_age_days,
+            "price_status":          live_data.get("price_status") or ("STATE_PRICE_UNAVAILABLE" if not live_current_price else ("LIVE_TODAY" if data_age_days == 0 else "HISTORICAL_FALLBACK")),
+            "price_data_source":     price_data_source,
+            "price_cached_time":     price_cached_time,
+            "msp_price":             live_data.get("msp_price"),
+            "variety":               live_data.get("variety", "Unavailable"),
+            "market_scope":          f"State-Specific Data Unavailable ({state})",
+            "contributing_records_count": None,
+            "contributing_records":  [],
+            "district_breakdown":    [],
+            "aggregation_method":    live_data.get("aggregation_method", "None (Insufficient State APMC Data)"),
+            "feature_trace":         feature_trace,
+            "forecast_scope":        f"Unavailable — Insufficient State Data ({state})",
+            "model_level":           "UNAVAILABLE",
+        }
+
+    # Enforce mandatory historical freshness guard BEFORE returning any forecast or actionable decision
+    if feature_trace is not None and not feature_trace.get("history_sufficient", True):
+        wait_reason = (
+            f"Recent historical market records for {crop.capitalize()} in {state} contain missing date gaps "
+            f"({', '.join(feature_trace.get('freshness_issues', []))}), so a reliable forecast cannot be "
+            f"generated right now. Please wait until updated historical data is synchronized."
+        )
+        return {
+            "available":             False,
+            "crop":                  crop,
+            "state":                 state,
+            "status":                "UNRELIABLE_HISTORY_GAP",
+            "current_price":         round(float(live_current_price), 2) if live_current_price else None,
+            "predicted_price":       None,
+            "percent_change":        None,
+            "predictions":           [],
+            "historical_series":     [],
+            "forecast_series":       [],
+            "date_labels":           [],
+            "recommendation":        "WAIT",
+            "recommendation_reason": wait_reason,
+            "advisory":              {"decision": "WAIT", "reason": wait_reason},
+            "best_model":            "None",
+            "model_comparison":      {},
+            "message":               wait_reason,
+            "black_swan_warning":    None,
+            "observation_date":      observation_date_str or None,
+            "forecast_origin_date":  origin_date.isoformat(),
+            "prediction_start":      target_date.isoformat(),
+            "market_name":           market_name,
+            "data_age_days":         data_age_days,
+            "price_status":          live_data.get("price_status") or ("LIVE_TODAY" if (data_age_days == 0) else "PREVIOUS_DAY"),
+            "price_data_source":     price_data_source,
+            "price_cached_time":     price_cached_time,
+            "variety":               live_data.get("variety", "All Reporting Varieties (State-wide Pre-Aggregated)"),
+            "market_scope":          live_data.get("market_scope", f"State-wide Scope ({state})"),
+            "contributing_records_count": live_data.get("contributing_records_count"),
+            "contributing_records":  live_data.get("contributing_records", []),
+            "district_breakdown":    live_data.get("district_breakdown", []),
+            "aggregation_method":    live_data.get("aggregation_method", "Official Arrival-Weighted State Modal Average (statewise_price_arrival_sp / as_on)"),
+            "feature_trace":         feature_trace,
+            "forecast_scope":        forecast_scope,
+            "model_level":           model_level,
+        }
 
     all_predictions = {}
 
@@ -534,35 +735,29 @@ def predict_price(crop: str, state: str = "All", horizon_days: int = 30) -> dict
     predicted_price = round(float(best_predictions[horizon_days - 1] if len(best_predictions) >= horizon_days else best_predictions[-1]), 2)
     percent_change  = round(((predicted_price - current_price) / current_price) * 100.0, 2)
 
-    # ── SELL / HOLD / WAIT Economic Advisory ──────────────────────────────────
-    # Holding agricultural inventory incurs storage, bagging, interest, and post-harvest decay:
-    # Cereals/Grains (wheat, rice, maize): ~2.0% per 30 days (~0.067% per day)
-    # Perishable produce (onion, potato): ~4.0% per 30 days (~0.133% per day)
-    HIGH_PERISHABILITY = {"onion", "potato"}
-    monthly_holding_rate = 4.0 if crop in HIGH_PERISHABILITY else 2.0
-    storage_cost_pct = round((horizon_days / 30.0) * monthly_holding_rate, 2)
-    net_expected_change = round(percent_change - storage_cost_pct, 2)
-    uncertainty_threshold = 5.0 if crop in HIGH_PERISHABILITY else 3.0
-
-    if data_age_days is not None and data_age_days > 14:
-        recommendation = "WAIT"
-        reason = "The available price data is stale or insufficient for a reliable recommendation. Check again when updated market data is available."
-    elif net_expected_change > uncertainty_threshold:
-        recommendation = "HOLD"
-        reason = (f"The forecast suggests the price may rise enough (+{percent_change:.1f}%) "
-                  f"to justify waiting after estimated holding costs ({storage_cost_pct:.1f}%). Future prices are not guaranteed.")
-    elif percent_change <= -uncertainty_threshold:
-        recommendation = "SELL"
-        reason = (f"Prices are expected to decline ({percent_change:.1f}%) over the {horizon_days}-day horizon, "
-                  f"so selling now at current market rates is recommended to avoid downside risk.")
-    else:
-        recommendation = "SELL" if net_expected_change < 0 else "WAIT"
-        if recommendation == "SELL":
-            reason = (f"The expected price increase (+{percent_change:.1f}%) may not cover the estimated "
-                      f"cost of holding the crop ({storage_cost_pct:.1f}%), so selling now may be preferable under the configured rules.")
-        else:
-            reason = (f"Projected price movement (+{percent_change:.1f}%) remains within model uncertainty bounds, "
-                      f"so waiting for clearer market signals is recommended.")
+    # ── SELL / HOLD / WAIT Authoritative Economic Advisory ───────────────────
+    from app.services.decision_engine import evaluate_market_advisory
+    recent_cv_7 = None
+    if feature_trace and feature_trace.get("rolling_7") and feature_trace.get("rolling_std_7") is not None:
+        r7_val = float(feature_trace["rolling_7"])
+        if r7_val > 0:
+            recent_cv_7 = float(feature_trace["rolling_std_7"]) / r7_val
+    adv_eval = evaluate_market_advisory(
+        crop=crop,
+        current_price=current_price,
+        predicted_price=predicted_price,
+        horizon_days=horizon_days,
+        data_age_days=data_age_days,
+        forecast_available=True,
+        recent_cv_7=recent_cv_7,
+    )
+    recommendation = adv_eval["decision"]
+    reason = adv_eval["reason"]
+    storage_cost_pct = adv_eval["storage_cost_pct"]
+    net_expected_change = adv_eval["net_expected_change"]
+    uncertainty_threshold = adv_eval["uncertainty_threshold"]
+    volatility_warning = adv_eval.get("volatility_warning")
+    percent_change = adv_eval["percent_change"]
 
     # ── Black Swan context ────────────────────────────────────────────────────
     black_swan_info = None
@@ -578,66 +773,72 @@ def predict_price(crop: str, state: str = "All", horizon_days: int = 30) -> dict
             reason = (f"Active market disruption ({active_event['label']}) "
                       f"introduces price volatility. Waiting for stable market signals is recommended.")
 
-    # ── News Intelligence Integration & Forecast Alignment ───────────────────
+    # ── News Intelligence Integration & Forecast Alignment (Strict Filter) ───
     news_intelligence = {
+        "status": "UNAVAILABLE",
         "market_signal": "NEUTRAL",
         "forecast_alignment": "NEUTRAL",
-        "advisory_explanation": "No significant market-moving agricultural news detected.",
+        "advisory_explanation": "Current agricultural news intelligence is unavailable; decision relies on market price data and model forecast only.",
         "relevant_articles": [],
         "articles_count": 0,
+        "filter_stats": None,
     }
     try:
+        from datetime import datetime as _dt, timezone as _tz
         from app.services.news_intelligence_service import (
-            calculate_article_relevance_score,
+            filter_relevant_news_events,
             evaluate_forecast_alignment
         )
         news_file = BASE_DIR / "app" / "data" / "experimental" / "current_intelligence.json"
         if not news_file.exists():
             news_file = BASE_DIR / "app" / "data" / "experimental" / "news_events.json"
 
-        relevant_news = []
         if news_file.exists():
             with open(news_file, "r", encoding="utf-8") as f:
                 raw_events = json.load(f)
-                if isinstance(raw_events, list):
-                    for evt in raw_events:
-                        sc_res = calculate_article_relevance_score(
-                            evt, target_crop=crop, target_state=state
-                        )
-                        # Filter for high relevance to requested crop and state
-                        if sc_res["composite_score"] >= 30.0:
-                            evt_copy = dict(evt)
-                            evt_copy["relevance_score"] = sc_res
-                            relevant_news.append(evt_copy)
-
-                    relevant_news.sort(
-                        key=lambda x: x["relevance_score"]["composite_score"],
-                        reverse=True
+            if isinstance(raw_events, list):
+                relevant_news, filter_stats = filter_relevant_news_events(
+                    raw_events,
+                    target_crop=crop,
+                    target_state=state,
+                    as_of_date=_dt.now(_tz.utc),
+                    max_age_days=14.0,
+                    min_composite_score=45.0,
+                    max_results=5,
+                )
+                align_res = evaluate_forecast_alignment(percent_change, relevant_news, uncertainty_threshold)
+                if relevant_news:
+                    news_status = "OK"
+                    adv_expl = align_res["advisory_impact_explanation"]
+                else:
+                    news_status = "NO_RECENT_RELEVANT_NEWS"
+                    adv_expl = (
+                        f"No verified agricultural news within the last 14 days specifically matching "
+                        f"{crop.capitalize()} in {state}. Advisory is based on market prices and model output."
                     )
-                    relevant_news = relevant_news[:5]
+                news_intelligence = {
+                    "status": news_status,
+                    "market_signal": align_res["aggregate_market_signal"],
+                    "forecast_alignment": align_res["forecast_alignment"],
+                    "advisory_explanation": adv_expl,
+                    "relevant_articles": relevant_news,
+                    "articles_count": len(relevant_news),
+                    "bullish_evidence_weight": align_res.get("bullish_evidence_weight", 0.0),
+                    "bearish_evidence_weight": align_res.get("bearish_evidence_weight", 0.0),
+                    "filter_stats": filter_stats,
+                }
 
-        align_res = evaluate_forecast_alignment(percent_change, relevant_news, uncertainty_threshold)
-        news_intelligence = {
-            "market_signal": align_res["aggregate_market_signal"],
-            "forecast_alignment": align_res["forecast_alignment"],
-            "advisory_explanation": align_res["advisory_impact_explanation"],
-            "relevant_articles": relevant_news,
-            "articles_count": len(relevant_news),
-            "bullish_evidence_weight": align_res.get("bullish_evidence_weight", 0.0),
-            "bearish_evidence_weight": align_res.get("bearish_evidence_weight", 0.0),
-        }
-
-        # News advisory refinement without arbitrary price tampering
-        if align_res["forecast_alignment"] == "CONFLICTING":
-            if recommendation == "HOLD":
-                recommendation = "WAIT"
-                reason = "Conflicting agricultural news signals create price uncertainty. Waiting for clearer market trends is recommended."
-        elif align_res["forecast_alignment"] == "WEAKENING":
-            if recommendation == "HOLD" and net_expected_change < 6.0:
-                recommendation = "WAIT"
-                reason = "Recent verified market news indicates bearish headwinds that could erode holding gains. Waiting is recommended."
+                # News advisory refinement ONLY — numerical price prediction is NEVER modified
+                if relevant_news and align_res["forecast_alignment"] == "CONFLICTING":
+                    if recommendation == "HOLD":
+                        recommendation = "WAIT"
+                        reason = "Recent relevant agricultural news signals conflict with the forecast, increasing uncertainty. Waiting for clearer trends is recommended."
+                elif relevant_news and align_res["forecast_alignment"] == "WEAKENING":
+                    if recommendation == "HOLD" and net_expected_change < 6.0:
+                        recommendation = "WAIT"
+                        reason = "Recent verified relevant market news indicates bearish headwinds that could erode holding gains. Waiting is recommended."
     except Exception as e:
-        logger.debug(f"News intelligence advisory integration note: {e}")
+        logger.warning(f"News intelligence advisory integration unavailable: {e}")
 
     # ── Model comparison table ────────────────────────────────────────────────
     metrics       = bundle.get("metrics") or {}
@@ -796,8 +997,12 @@ def predict_price(crop: str, state: str = "All", horizon_days: int = 30) -> dict
         "model_comparison":      comparison,
         "reference_benchmark":   comparison.get("reference_benchmark"),
         "black_swan_warning":    black_swan_info,
+        "volatility_warning":    volatility_warning,
+        "recent_cv_7":           round(recent_cv_7, 4) if recent_cv_7 is not None else None,
         "horizon_days":          horizon_days,
+        "forecast_origin_date":  origin_date.isoformat(),
         "prediction_start":      target_date.isoformat(),
+        "feature_trace":         feature_trace,
         # ── Observation / freshness transparency ──
         "observation_date":           observation_date_str or None,
         "market_name":                market_name,

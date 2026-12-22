@@ -1,8 +1,8 @@
 {
   "pipeline_name": "AgroIntel Daily Update Pipeline",
-  "run_timestamp": "2026-10-12T15:50:35.624036+00:00",
+  "run_timestamp": "2026-10-13T18:38:05.122307+00:00",
   "overall_status": "SUCCESS",
-  "total_duration_seconds": 74.38,
+  "total_duration_seconds": 86.81,
   "stages": {
     "fetch_mandi": {
       "status": "SUCCESS",
@@ -11,19 +11,19 @@
     "fetch_news": {
       "status": "SUCCESS",
       "sources_active": 15,
-      "articles_ingested": 343
+      "articles_ingested": 0
     },
     "process_news": {
       "status": "SUCCESS",
-      "verified_clusters": 60
+      "verified_clusters": 14
     },
     "update_weather": {
       "status": "SUCCESS",
-      "states_success": 25
+      "states_success": 26
     },
     "build_dataset": {
       "status": "PASS",
-      "total_records": 258988
+      "total_records": 259095
     },
     "train_all": {
       "status": "SUCCESS",
@@ -57,7 +57,7 @@
         "onion",
         "potato"
       ],
-      "version_tag": "20261012_155149"
+      "version_tag": "20261013_183931"
     }
   },
   "errors_count": 0,

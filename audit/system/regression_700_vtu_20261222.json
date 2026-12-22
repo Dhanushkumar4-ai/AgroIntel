@@ -1,0 +1,245 @@
+{
+  "run_date": "2026-12-22",
+  "duration_s": 78.26,
+  "stats": {
+    "total_combos": 700,
+    "ok": 700,
+    "state_crop": 530,
+    "state_aware": 15,
+    "crop_fallback": 155,
+    "unavailable": 0,
+    "errors": 0,
+    "horizon_len_mismatch": 0,
+    "final_price_mismatch": 0,
+    "decision_mismatch": 0,
+    "nan_or_neg": 0
+  },
+  "failures": [],
+  "sample_5_demo_pairs": {
+    "Karnataka_wheat_15d": {
+      "current": 3948.97,
+      "predicted": 3455.67,
+      "pct": -12.49,
+      "decision": "SELL",
+      "obs": "2026-12-21",
+      "origin": "2026-12-21",
+      "model_level": "STATE_CROP",
+      "points": 16,
+      "tail_gap_days": 66,
+      "lag_1_price": 3948.97,
+      "model_executed": true
+    },
+    "Karnataka_wheat_30d": {
+      "current": 3948.97,
+      "predicted": 3777.25,
+      "pct": -4.35,
+      "decision": "SELL",
+      "obs": "2026-12-21",
+      "origin": "2026-12-21",
+      "model_level": "STATE_CROP",
+      "points": 31,
+      "tail_gap_days": 66,
+      "lag_1_price": 3948.97,
+      "model_executed": true
+    },
+    "Karnataka_maize_15d": {
+      "current": 3025.6,
+      "predicted": 2431.1,
+      "pct": -19.65,
+      "decision": "SELL",
+      "obs": "2026-12-22",
+      "origin": "2026-12-22",
+      "model_level": "STATE_CROP",
+      "points": 16,
+      "tail_gap_days": 67,
+      "lag_1_price": 3025.6,
+      "model_executed": true
+    },
+    "Karnataka_maize_30d": {
+      "current": 3025.6,
+      "predicted": 2333.36,
+      "pct": -22.88,
+      "decision": "SELL",
+      "obs": "2026-12-22",
+      "origin": "2026-12-22",
+      "model_level": "STATE_CROP",
+      "points": 31,
+      "tail_gap_days": 67,
+      "lag_1_price": 3025.6,
+      "model_executed": true
+    },
+    "Maharashtra_onion_15d": {
+      "current": 3076.0,
+      "predicted": 4089.3,
+      "pct": 32.94,
+      "decision": "WAIT",
+      "obs": "2026-10-14",
+      "origin": "2026-10-14",
+      "model_level": "STATE_CROP",
+      "points": 16,
+      "tail_gap_days": -2,
+      "lag_1_price": 3076.0,
+      "model_executed": true
+    },
+    "Maharashtra_onion_30d": {
+      "current": 3076.0,
+      "predicted": 4043.22,
+      "pct": 31.44,
+      "decision": "WAIT",
+      "obs": "2026-10-14",
+      "origin": "2026-10-14",
+      "model_level": "STATE_CROP",
+      "points": 31,
+      "tail_gap_days": -2,
+      "lag_1_price": 3076.0,
+      "model_executed": true
+    },
+    "Punjab_rice_15d": {
+      "current": 2504.58,
+      "predicted": 2467.1,
+      "pct": -1.5,
+      "decision": "WAIT",
+      "obs": "2026-10-14",
+      "origin": "2026-10-14",
+      "model_level": "STATE_CROP",
+      "points": 16,
+      "tail_gap_days": -2,
+      "lag_1_price": 2504.58,
+      "model_executed": true
+    },
+    "Punjab_rice_30d": {
+      "current": 2504.58,
+      "predicted": 2455.27,
+      "pct": -1.97,
+      "decision": "WAIT",
+      "obs": "2026-10-14",
+      "origin": "2026-10-14",
+      "model_level": "STATE_CROP",
+      "points": 31,
+      "tail_gap_days": -2,
+      "lag_1_price": 2504.58,
+      "model_executed": true
+    },
+    "Uttar Pradesh_potato_15d": {
+      "current": 792.65,
+      "predicted": 798.34,
+      "pct": 0.72,
+      "decision": "SELL",
+      "obs": "2026-12-22",
+      "origin": "2026-12-22",
+      "model_level": "STATE_CROP",
+      "points": 16,
+      "tail_gap_days": 67,
+      "lag_1_price": 792.65,
+      "model_executed": true
+    },
+    "Uttar Pradesh_potato_30d": {
+      "current": 792.65,
+      "predicted": 795.98,
+      "pct": 0.42,
+      "decision": "SELL",
+      "obs": "2026-12-22",
+      "origin": "2026-12-22",
+      "model_level": "STATE_CROP",
+      "points": 31,
+      "tail_gap_days": 67,
+      "lag_1_price": 792.65,
+      "model_executed": true
+    }
+  },
+  "ut_results": {
+    "Delhi_wheat": {
+      "avail": true,
+      "level": "STATE_CROP",
+      "curr": 2934.91,
+      "pred": 4010.72,
+      "dec": "HOLD"
+    },
+    "Delhi_onion": {
+      "avail": true,
+      "level": "STATE_CROP",
+      "curr": 3329.29,
+      "pred": 5420.38,
+      "dec": "HOLD"
+    },
+    "Delhi_potato": {
+      "avail": true,
+      "level": "STATE_CROP",
+      "curr": 1269.07,
+      "pred": 1387.15,
+      "dec": "HOLD"
+    },
+    "Chandigarh_wheat": {
+      "avail": true,
+      "level": "CROP_ONLY",
+      "curr": 2546.25,
+      "pred": 3175.1,
+      "dec": "HOLD"
+    },
+    "Chandigarh_onion": {
+      "avail": true,
+      "level": "STATE_CROP",
+      "curr": 3360.19,
+      "pred": 5297.94,
+      "dec": "HOLD"
+    },
+    "Chandigarh_potato": {
+      "avail": true,
+      "level": "STATE_CROP",
+      "curr": 1225.86,
+      "pred": 1161.58,
+      "dec": "SELL"
+    },
+    "Puducherry_wheat": {
+      "avail": true,
+      "level": "CROP_ONLY",
+      "curr": 2546.25,
+      "pred": 3175.1,
+      "dec": "HOLD"
+    },
+    "Puducherry_onion": {
+      "avail": true,
+      "level": "CROP_ONLY",
+      "curr": 2520.0,
+      "pred": 3178.01,
+      "dec": "HOLD"
+    },
+    "Puducherry_potato": {
+      "avail": true,
+      "level": "CROP_ONLY",
+      "curr": 1890.0,
+      "pred": 2745.87,
+      "dec": "HOLD"
+    },
+    "Jammu and Kashmir_wheat": {
+      "avail": true,
+      "level": "CROP_ONLY",
+      "curr": 2546.25,
+      "pred": 3175.1,
+      "dec": "HOLD"
+    },
+    "Jammu and Kashmir_onion": {
+      "avail": true,
+      "level": "STATE_CROP",
+      "curr": 4505.66,
+      "pred": 5635.06,
+      "dec": "HOLD"
+    },
+    "Jammu and Kashmir_potato": {
+      "avail": true,
+      "level": "STATE_CROP",
+      "curr": 1239.54,
+      "pred": 1265.58,
+      "dec": "WAIT"
+    }
+  },
+  "ml_sensitivity_test": {
+    "passed": true,
+    "input_low": 2500.0,
+    "pred_15d_low": 3727.15,
+    "lag1_low": 2500.0,
+    "input_high": 4200.0,
+    "pred_15d_high": 3475.71,
+    "lag1_high": 4200.0
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "subsystems": {
+    "mandi": {
+      "last_attempt_at": "2026-12-22T12:55:45.317339+00:00",
+      "last_status": "SUCCESS",
+      "attempts": 1,
+      "last_success_at": "2026-12-22T12:55:45.317339+00:00",
+      "summary": {
+        "job_name": "fetch_mandi",
+        "timestamp": "2026-12-22T12:55:45.292310+00:00",
+        "execution_time_seconds": 2.91,
+        "api_status": "SUCCESS",
+        "raw_records_fetched": 101,
+        "valid_records_extracted": 101,
+        "rejected_records": 0,
+        "duplicates_ignored": 0,
+        "new_records_added": 101,
+        "total_dataset_rows": 259301,
+        "target_dataset_path": "/Users/kaushikpoojary/Downloads/projectphase2/backend/app/data/real_historical_prices_state.csv"
+      }
+    },
+    "news_rss": {
+      "last_attempt_at": "2026-12-22T12:58:14.051479+00:00",
+      "last_status": "SUCCESS",
+      "attempts": 1,
+      "last_success_at": "2026-12-22T12:58:14.051479+00:00",
+      "summary": {
+        "job_name": "fetch_news",
+        "timestamp": "2026-12-22T12:58:14.050220+00:00",
+        "last_successful_fetch_time": "2026-12-22T12:58:14.050220+00:00",
+        "execution_time_seconds": 10.2,
+        "total_sources_audited": 26,
+        "sources_active": 16,
+        "sources_failed": 10,
+        "new_articles_ingested": 102,
+        "permanently_archived_articles": 98,
+        "duplicates_skipped": 868,
+        "total_stored_articles": 5000
+      }
+    },
+    "news_process": {
+      "last_attempt_at": "2026-12-22T12:58:15.447837+00:00",
+      "last_status": "SUCCESS",
+      "attempts": 1,
+      "last_success_at": "2026-12-22T12:58:15.447837+00:00",
+      "summary": {
+        "timestamp": "2026-12-22T12:58:15.403110+00:00",
+        "total_agricultural_events": 883,
+        "total_event_clusters": 562,
+        "verified_events_count": 161,
+        "corroborated_events_count": 531,
+        "single_source_events_count": 191,
+        "conflicting_events_count": 0,
+        "verified_clusters_count": 18,
+        "single_source_clusters_count": 159,
+        "raw_articles_evaluated": 5000,
+        "non_agricultural_noise_excluded": 4117
+      }
+    },
+    "weather": {
+      "last_attempt_at": "2026-12-22T12:59:03.828978+00:00",
+      "last_status": "SUCCESS",
+      "attempts": 1,
+      "last_success_at": "2026-12-22T12:59:03.828978+00:00",
+      "summary": {
+        "job_name": "update_weather",
+        "timestamp": "2026-12-22T12:59:03.825173+00:00",
+        "execution_time_seconds": 48.38,
+        "states_targeted": 28,
+        "states_success": 23,
+        "states_failed": 5,
+        "data_grounding_verified": true,
+        "fake_defaults_injected": 0
+      }
+    }
+  },
+  "last_run_at": "2026-12-22T12:59:03.828978+00:00"
+}

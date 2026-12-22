@@ -892,8 +892,24 @@ class AgroIntelPhase6Engine:
 
         self.intel_lookup = defaultdict(list)
         if isinstance(self.current_intel, list):
+            from app.services.news_intelligence_service import _parse_event_datetime, _normalize_headline_key
+            now_utc = datetime.datetime.now(datetime.timezone.utc)
+            seen_intel_keys = set()
             for intel in self.current_intel:
+                if not isinstance(intel, dict):
+                    continue
+                pub_dt = _parse_event_datetime(intel)
+                if pub_dt is None:
+                    continue
+                age_d = (now_utc - pub_dt).total_seconds() / 86400.0
+                if age_d < -1.0 or age_d > 14.0:
+                    continue
+                h_k = _normalize_headline_key(str(intel.get("title") or ""))
                 key = (intel.get("state", "").lower(), intel.get("crop", "").lower())
+                dedup_k = (key, h_k)
+                if h_k and dedup_k in seen_intel_keys:
+                    continue
+                seen_intel_keys.add(dedup_k)
                 self.intel_lookup[key].append(intel)
 
         self.district_crop_evidence_map = {}
@@ -1231,10 +1247,15 @@ class AgroIntelPhase6Engine:
         weather_info = get_weather_summary(lat or 20.0, lon or 77.0, canon_district)
 
         # ── Stage A Agronomic Inputs (7 variables) ───────────────────────────
-        soil_ph_val = float(soil_ph) if soil_ph is not None else 6.5
-        n_val = float(soil_npk.get("N", 60.0)) if soil_npk and soil_npk.get("N") is not None else 60.0
-        p_val = float(soil_npk.get("P", 40.0)) if soil_npk and soil_npk.get("P") is not None else 40.0
-        k_val = float(soil_npk.get("K", 45.0)) if soil_npk and soil_npk.get("K") is not None else 45.0
+        # Use user-provided NPK/pH when supplied; otherwise fall back to regional
+        # reference soil profile (geo_soil_mapping.json — NOT physical sensor telemetry).
+        from app.services.soil_service import get_soil_profile
+        _ref_soil = get_soil_profile(canon_district)
+        soil_ph_val = float(soil_ph) if soil_ph is not None else float(_ref_soil.ph)
+        n_val = float(soil_npk.get("N")) if (soil_npk and soil_npk.get("N") is not None) else float(_ref_soil.nitrogen)
+        p_val = float(soil_npk.get("P")) if (soil_npk and soil_npk.get("P") is not None) else float(_ref_soil.phosphorus)
+        k_val = float(soil_npk.get("K")) if (soil_npk and soil_npk.get("K") is not None) else float(_ref_soil.potassium)
+        soil_source = "user_provided" if (soil_npk is not None or soil_ph is not None) else _ref_soil.source
         temp_val = float(temperature) if temperature is not None else (float(weather_info.avg_temp) if weather_info and weather_info.avg_temp else 26.0)
         hum_val = float(humidity) if humidity is not None else (float(getattr(weather_info, 'humidity', 65.0) or 65.0))
         rain_val = float(rainfall) if rainfall is not None else (float(water_available_mm) if water_available_mm is not None else (float(weather_info.total_rainfall) if weather_info and weather_info.total_rainfall else 800.0))
@@ -1371,34 +1392,48 @@ class AgroIntelPhase6Engine:
                 }
             }
 
-        # ── Districts With APY Records: Candidate Deduplication & Scoring ────
+        # ── Districts With APY Records: Case-Insensitive Candidate Deduplication ──
         unique_candidates = {}
+        unique_keys = {}  # lower_name -> canonical display key
         for c in raw_candidates:
-            raw_name = c.get("crop", "")
+            raw_name = c.get("crop", "").strip()
             if raw_name.lower() in INVALID_CROP_NAMES:
                 continue
-            canon_cname = CROP_CANONICAL_NAMES.get(raw_name.lower(), raw_name)
+            canon_cname = CROP_CANONICAL_NAMES.get(raw_name.lower(), raw_name).strip()
             if not canon_cname or canon_cname.lower() in INVALID_CROP_NAMES:
                 continue
-            if canon_cname not in unique_candidates:
+            ckey = canon_cname.lower()
+            if ckey not in unique_keys:
+                unique_keys[ckey] = canon_cname
                 unique_candidates[canon_cname] = dict(c)
                 unique_candidates[canon_cname]["crop"] = canon_cname
             else:
-                exist_conf = unique_candidates[canon_cname].get("data_confidence") or 0.5
+                existing_display = unique_keys[ckey]
+                exist_conf = unique_candidates[existing_display].get("data_confidence") or 0.5
                 new_conf = c.get("data_confidence") or 0.5
-                unique_candidates[canon_cname]["data_confidence"] = max(exist_conf, new_conf)
+                unique_candidates[existing_display]["data_confidence"] = max(exist_conf, new_conf)
 
-        # Integrate top Random Forest agronomic candidates (prob >= 0.05)
+        # Integrate top Random Forest agronomic candidates ONLY when user explicitly provided
+        # custom soil/weather parameters OR the crop already has local APY presence (prob >= 0.05)
         for rf_cls, prob in rf_probs.items():
             if prob >= 0.05:
                 c_canon = RF_CLASS_TO_CANONICAL.get(rf_cls)
-                if c_canon and c_canon not in unique_candidates:
-                    unique_candidates[c_canon] = {
-                        "crop": c_canon,
-                        "source": "Random Forest Agronomic Model",
-                        "evidence_score": prob,
-                        "data_confidence": prob
-                    }
+                if not c_canon:
+                    continue
+                ckey = c_canon.lower()
+                if ckey not in unique_keys:
+                    has_local_apy = bool(
+                        self.district_crop_evidence_map.get((canonical_id.lower(), ckey)) or
+                        self.district_crop_evidence_map.get((canon_state.lower(), canon_district.lower(), ckey))
+                    )
+                    if soil_source == "user_provided" or has_local_apy:
+                        unique_keys[ckey] = c_canon
+                        unique_candidates[c_canon] = {
+                            "crop": c_canon,
+                            "source": "Random Forest Agronomic Model",
+                            "evidence_score": prob,
+                            "data_confidence": prob
+                        }
 
         # Signature and empirical top agricultural staples for this district
         sig_crops = DISTRICT_SIGNATURE_CROPS.get(canonical_id.lower(), []) or \
@@ -1433,11 +1468,12 @@ class AgroIntelPhase6Engine:
             if not is_compat:
                 continue
             is_premier = bool(premier_sig_crop and p_crop.lower() == premier_sig_crop)
-            if p_crop not in unique_candidates:
+            if p_crop.lower() not in unique_keys:
                 ev_check = self.district_crop_evidence_map.get((canonical_id.lower(), p_crop.lower())) or \
                            self.district_crop_evidence_map.get((canon_state.lower(), canon_district.lower(), p_crop.lower()))
                 if ev_check:
                     hist_score = 0.95 if is_premier else float(ev_check.get("historical_consistency", 0.85))
+                    unique_keys[p_crop.lower()] = p_crop
                     unique_candidates[p_crop] = {
                         "crop": p_crop,
                         "source": "data.gov.in APY (District Staple)",

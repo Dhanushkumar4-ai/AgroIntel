@@ -84,47 +84,49 @@ AGMARKNET_COMMODITY_IDS: dict[str, list[int]] = {
 
 # ── State IDs for Agmarknet 2.0 (from /v1/daily-price-arrival/filters) ─────────────
 AGMARKNET_STATE_IDS: dict[str, int] = {
-    "andaman and nicobar":     1,
-    "andhra pradesh":           2,
-    "arunachal pradesh":        3,
-    "assam":                    4,
-    "bihar":                    5,
-    "chandigarh":               6,
-    "chattisgarh":              7,
-    "chhattisgarh":             7,
-    "dadra and nagar haveli":   8,
-    "daman and diu":            9,
-    "goa":                      10,
-    "gujarat":                  11,
-    "haryana":                  12,
-    "himachal pradesh":         13,
-    "jammu and kashmir":        14,
-    "jharkhand":                15,
-    "karnataka":                16,
-    "kerala":                   17,
-    "keralam":                  17,
-    "lakshadweep":              18,
-    "madhya pradesh":           19,
-    "maharashtra":              20,
-    "manipur":                  21,
-    "meghalaya":                22,
-    "mizoram":                  23,
-    "nagaland":                 24,
-    "delhi":                    25,
-    "nct of delhi":             25,
-    "odisha":                   26,
-    "orissa":                   26,
-    "puducherry":               27,
-    "pondicherry":              27,
-    "punjab":                   28,
-    "rajasthan":                29,
-    "sikkim":                   30,
-    "tamil nadu":               31,
-    "telangana":                32,
-    "tripura":                  33,
-    "uttar pradesh":            34,
-    "uttarakhand":              35,
-    "west bengal":              36,
+    "andaman and nicobar":         1,
+    "andaman and nicobar islands": 1,   # Verified official alias via /v1/daily-price-arrival/filters
+    "andhra pradesh":              2,
+    "arunachal pradesh":           3,
+    "assam":                       4,
+    "bihar":                       5,
+    "chandigarh":                  6,
+    "chattisgarh":                 7,
+    "chhattisgarh":                7,
+    "dadra and nagar haveli":      8,   # Note: merged UT 'Dadra and Nagar Haveli and Daman and Diu' is split (8 & 9) in Agmarknet 2.0
+    "daman and diu":               9,
+    "goa":                         10,
+    "gujarat":                     11,
+    "haryana":                     12,
+    "himachal pradesh":            13,
+    "jammu and kashmir":           14,
+    "jharkhand":                   15,
+    "karnataka":                   16,
+    "kerala":                      17,
+    "keralam":                     17,
+    "lakshadweep":                 18,
+    "madhya pradesh":              19,
+    "maharashtra":                 20,
+    "manipur":                     21,
+    "meghalaya":                   22,
+    "mizoram":                     23,
+    "nagaland":                    24,
+    "delhi":                       25,
+    "nct of delhi":                25,
+    "odisha":                      26,
+    "orissa":                      26,
+    "puducherry":                  27,
+    "pondicherry":                 27,
+    "punjab":                      28,
+    "rajasthan":                   29,
+    "sikkim":                      30,
+    "tamil nadu":                  31,
+    "telangana":                   32,
+    "tripura":                     33,
+    "uttar pradesh":               34,
+    "uttarakhand":                 35,
+    "west bengal":                 36,
+    # Note: 'Ladakh' is NOT present in official Agmarknet 2.0 /v1/daily-price-arrival/filters.
 }
 
 # ── Fallback (legacy data.gov.in) ─────────────────────────────────────────────
@@ -508,28 +510,10 @@ def _fetch_agmarknet_marketwise(
     today_str: str,
 ) -> Optional[dict]:
     """
-    Fetch granular APMC market-level records from Agmarknet 2.0 dashboard: marketwise_price_arrival.
-    Returns actual farm-gate production mandi prices, arrivals, and reported dates.
+    Marketwise dashboard endpoint requires CAPTCHA verification (HTTP 400).
+    We intentionally do NOT call or bypass CAPTCHA-protected endpoints.
+    Returns None so callers cleanly use the public official statewise_price_arrival_sp endpoint.
     """
-    base_url = "https://api.agmarknet.gov.in/v1/dashboard-data/"
-    payload = {
-        "dashboard": "marketwise_price_arrival",
-        "date": today_str,
-        "commodity": [cid],
-        "state": target_state_id,
-        "limit": 50,
-    }
-    try:
-        resp = httpx.post(base_url, json=payload, headers=API_HEADERS, timeout=AGMARKNET_TIMEOUT)
-        if resp.status_code == 200:
-            data = resp.json()
-            if data.get("status") is True or data.get("status") == "success":
-                raw_data = data.get("data")
-                recs = raw_data.get("records", []) if isinstance(raw_data, dict) else (raw_data if isinstance(raw_data, list) else [])
-                if recs:
-                    return recs[0]
-    except Exception as e:
-        logger.warning(f"[AGMARKNET] marketwise lookup error: {e}")
     return None
 
 
@@ -660,8 +644,8 @@ def _fetch_agmarknet_v2(
                                     if farm_gate_modal:
                                         district_recs = [
                                             {
-                                                "district": state_name,
-                                                "market": f"Reporting APMC Mandis ({state_name})",
+                                                "district": mw_rec.get("district_name") if mw_rec else None,
+                                                "market": (mw_rec.get("market_name") if mw_rec else None) or f"Reporting APMC Mandis ({state_name})",
                                                 "variety": rec.get("variety") or "All Reporting Varieties",
                                                 "modal_price": round(farm_gate_modal, 2),
                                                 "arrival_tonnes": farm_gate_arrival,
@@ -670,15 +654,16 @@ def _fetch_agmarknet_v2(
                                             }
                                         ]
                                     elif state_modal_price:
+                                        # Honest representation: statewise endpoint returns an aggregate, NOT an individual mandi or district
                                         district_recs = [
                                             {
-                                                "district": state_name,
-                                                "market": f"State Composite APMCs ({state_name})",
-                                                "variety": rec.get("variety") or "All Reporting Varieties",
+                                                "district": None,
+                                                "market": "State-Level Aggregated Wholesale Price",
+                                                "variety": rec.get("variety") or "All Reporting Varieties (State Composite)",
                                                 "modal_price": round(state_modal_price, 2),
                                                 "arrival_tonnes": None,
                                                 "observation_date": obs_date,
-                                                "market_type": "State Composite Average",
+                                                "market_type": "State-Level Aggregate",
                                             }
                                         ]
                                     else:
@@ -694,6 +679,22 @@ def _fetch_agmarknet_v2(
                                         f"[AGMARKNET] SUCCESS state match: crop={crop_clean} | "
                                         f"state={state_name} | farm_gate={farm_gate_modal} | composite={state_modal_price}"
                                     )
+                                    # Atomically persist verified single-day official revisions (with audit history)
+                                    if q_start == q_end and state_modal_price and state_modal_price > 10.0:
+                                        try:
+                                            from app.services.price_persistence import record_verified_revision
+                                            record_verified_revision(
+                                                crop=crop_clean,
+                                                state=state_name,
+                                                obs_date=obs_date,
+                                                new_price=state_modal_price,
+                                                source_endpoint=base_url,
+                                                reason="LIVE_SINGLE_DAY_AGMARKNET_SYNC",
+                                                min_price=src_min,
+                                                max_price=src_max,
+                                            )
+                                        except Exception as pe:
+                                            logger.warning(f"[PERSIST] Skipped live revision persistence: {pe}")
                                     return {
                                         "crop":                       crop_clean,
                                         "commodity_name":             rec.get("cmdt_name") or crop_clean.capitalize(),
@@ -712,22 +713,15 @@ def _fetch_agmarknet_v2(
                                         "state":                      state_name,
                                         "market_scope":               f"Production APMC Mandis ({state_name})" if farm_gate_modal else f"State-wide Composite ({state_name})",
                                         "variety":                    rec.get("variety") or "All Reporting Varieties",
-                                        "contributing_records_count": len(district_recs) if district_recs else 1,
-                                        "contributing_records":       district_recs if district_recs else [
-                                            {
-                                                "commodity": rec.get("cmdt_name") or crop_clean.capitalize(),
-                                                "state": state_name,
-                                                "market": f"Reporting APMC Mandis ({state_name})",
-                                                "variety": "All Reporting Varieties",
-                                                "observation_date": obs_date,
-                                                "modal_price": round(primary_modal, 2),
-                                                "min_price": src_min,
-                                                "max_price": src_max,
-                                                "arrival_quantity_qtl": None,
-                                                "source_timestamp": rec.get("source_timestamp") or f"{obs_date}T18:00:00+05:30",
-                                            }
-                                        ],
-                                        "aggregation_method":         "Official Arrival-Weighted State Modal Average (wt_avg_price)",
+                                        "commodity_id":               cid,
+                                        "state_id":                   rec.get("state_id") or target_state_id,
+                                        "unit":                       rec.get("unit_name_price") or "Rs./Quintal",
+                                        "source_endpoint":            base_url,
+                                        "cache_status":               "LIVE",
+                                        "api_retrieval_timestamp":    datetime.now().isoformat(),
+                                        "contributing_records_count": len(district_recs) if farm_gate_modal else None,
+                                        "contributing_records":       district_recs if district_recs else [],
+                                        "aggregation_method":         "Official Arrival-Weighted State Modal Average (statewise_price_arrival_sp / as_on)",
                                         "data_age_days":              actual_age_days,
                                         "fetched_at":                 time.time(),
                                         "source":                     "Agmarknet 2.0 Live (api.agmarknet.gov.in)",
@@ -950,74 +944,11 @@ def _try_ingestion_cache(
     today: date,
 ) -> Optional[MandiPriceResult]:
     """
-    Bridge to DataIngestion cache format ('crop:State').
-    Last-resort fallback before returning None.
+    Disabled for unverified legacy 'crop:State' cache keys because MSP statutory
+    benchmarks previously poisoned those keys and were mislabeled as live APMC data.
+    Only structured API entries stored by mandi_service under 'crop_state' with
+    explicit state/source verification are allowed.
     """
-    try:
-        cache       = _load_cache()
-        state_clean = (state or "All").strip()
-        if state_clean.lower() not in ("all", "all india", "national"):
-            candidates = [f"{crop_lower}:{state_clean}"]
-        else:
-            candidates = [f"{crop_lower}:All"]
-        for key in candidates:
-            entry = cache.get(key)
-            if not entry:
-                continue
-            price  = entry.get("price")
-            ts_str = entry.get("timestamp", "")
-            if not price or not ts_str:
-                continue
-            ts       = datetime.fromisoformat(ts_str)
-            age_days = (today - ts.date()).days
-            if age_days > 30:
-                continue
-            result_entry = {
-                "crop":                       crop_lower,
-                "commodity_name":             crop_lower.capitalize(),
-                "modal_price":                float(price),
-                "min_price":                  None,
-                "max_price":                  None,
-                "arrival_date":               ts.date().isoformat(),
-                "observation_date":           ts.date().isoformat(),
-                "market":                     f"{state_clean} APMC Mandi",
-                "state":                      state_clean,
-                "market_scope":               f"State-wide Historical Scope ({state_clean})",
-                "variety":                    "All Varieties (Historical APMC Aggregate)",
-                "contributing_records_count": 1,
-                "contributing_records":       [
-                    {
-                        "commodity": crop_lower.capitalize(),
-                        "state": state_clean,
-                        "market": f"{state_clean} APMC Mandi",
-                        "variety": "All Varieties",
-                        "observation_date": ts.date().isoformat(),
-                        "modal_price": float(price),
-                        "min_price": None,
-                        "max_price": None,
-                        "arrival_quantity_qtl": None,
-                        "source_timestamp": ts_str,
-                    }
-                ],
-                "aggregation_method":         "Historical APMC State Average (Baseline)",
-                "data_age_days":              age_days,
-                "fetched_at":                 ts.timestamp(),
-                "source":                     "Historical APMC Baseline (real_historical_prices_state.csv)",
-                "price_type":                 "Historical APMC Baseline",
-                "period_start":               ts.date().isoformat(),
-                "period_end":                 ts.date().isoformat(),
-                "unit":                       "₹/quintal",
-                "farm_gate_modal_price":      None,
-                "farm_gate_range":            None,
-                "state_composite_index":      None,
-                "reconciliation_notice":      None,
-                "district_breakdown":         [],
-                "market_scope_type":          f"Historical Baseline ({state_clean})",
-            }
-            logger.info(f"[MANDI] Cache bridge hit for '{key}' | price=Rs.{price} | age={age_days}d")
-            return _build_result(result_entry, from_api=False)
-    except Exception as e:
-        logger.debug(f"[MANDI] Ingestion cache bridge failed: {e}")
     return None
 
 

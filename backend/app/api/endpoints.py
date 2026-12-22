@@ -99,6 +99,75 @@ def predict_crop_endpoint(request: CropRequest):
         logger.error("Crop prediction error for %s: %s", request.location, e)
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.get("/availability")
+def get_crop_state_availability(
+    crop: Optional[str] = Query(default=None, description="Optional crop filter (wheat, rice, maize, onion, potato)"),
+    refresh: bool = Query(default=False, description="Force recomputation from latest dataset/model tails"),
+):
+    """Return dynamic crop-state availability matrix (never hardcoded)."""
+    from app.services.availability_service import get_availability_matrix
+    mat = get_availability_matrix(force_refresh=refresh)
+    if crop:
+        c_key = crop.strip().lower()
+        block = mat.get("crops", {}).get(c_key)
+        if not block:
+            raise HTTPException(status_code=404, detail=f"Unsupported crop '{crop}'.")
+        return {
+            "generated_at": mat.get("generated_at"),
+            "total_entities": mat.get("total_entities"),
+            "crop": c_key,
+            "counts": block.get("counts", {}),
+            "states": block.get("states", []),
+        }
+    return mat
+
+
+@router.get("/predict/demo-backtest")
+def get_demo_backtest(
+    crop: str = Query(default="wheat"),
+    state: str = Query(default="Karnataka"),
+    horizon_days: int = Query(default=30, ge=7, le=30),
+):
+    """
+    Return strictly out-of-sample historical verification demo data (trained < 2026-01-01,
+    origin 2026-07-01) so examiners can inspect genuine Predicted vs Actual performance
+    without ever confusing historical evaluation with a live forecast.
+    """
+    demo_path = EXP_DIR / "verified_demo_backtests.json"
+    if not demo_path.exists():
+        return {"available": False, "message": "Historical verification snapshots not generated."}
+    data = json.load(open(demo_path, "r", encoding="utf-8"))
+    demos = data.get("demos", {})
+    key = f"{crop.strip().lower()}_{state.strip().lower()}"
+    entry = demos.get(key)
+    if not entry:
+        # Match by crop if specific state snapshot not precomputed
+        entry = next((v for k, v in demos.items() if k.startswith(f"{crop.strip().lower()}_")), None)
+    if not entry:
+        return {"available": False, "message": f"No historical verification snapshot for {crop}."}
+    f_slice = entry.get("forecast_series", [])[:horizon_days]
+    a_slice = entry.get("actual_series", [])[:horizon_days]
+    return {
+        "available": True,
+        "mode": "HISTORICAL_VERIFICATION_DEMO",
+        "is_live_forecast": False,
+        "crop": entry["crop"],
+        "state": entry["state"],
+        "requested_state": state,
+        "train_cutoff": entry["train_cutoff"],
+        "origin_date": entry["origin_date"],
+        "horizon_days": horizon_days,
+        "origin_price": entry["origin_price"],
+        "predicted_final_price": f_slice[-1]["price"] if f_slice else None,
+        "actual_final_price": a_slice[-1]["price"] if a_slice else None,
+        "history_series": entry.get("history_series", []),
+        "forecast_series": f_slice,
+        "actual_series": a_slice,
+        "metrics": entry.get("metrics", {}),
+        "note": "Historical out-of-sample verification only (NOT a live current-day forecast). Model trained strictly prior to 2026-01-01.",
+    }
+
+
 @router.get("/predict")
 def predict(
     crop: str = Query(default="wheat", description="Crop name"),
@@ -133,6 +202,7 @@ def predict(
         farmer_response = {
             # Core availability
             "available":             result.get("available", False),
+            "status":                result.get("status", "OK" if result.get("available", False) else "FORECAST_UNAVAILABLE"),
             "crop":                  result.get("crop", crop_clean),
             "state":                 result.get("state", state),
 
@@ -159,8 +229,11 @@ def predict(
             "msp_season":            result.get("msp_season"),
             "variety":               result.get("variety", "All Reporting Varieties (State-wide Pre-Aggregated)"),
             "market_scope":          result.get("market_scope") or (f"State-wide Scope ({state})" if state and state.lower() != "all" else "National APMC Mandi Benchmark"),
-            "contributing_records_count": result.get("contributing_records_count", 1),
+            "contributing_records_count": result.get("contributing_records_count"),
             "contributing_records":  result.get("contributing_records", []),
+            "forecast_origin_date":  result.get("forecast_origin_date"),
+            "prediction_start":      result.get("prediction_start"),
+            "feature_trace":         result.get("feature_trace"),
             "aggregation_method":    result.get("aggregation_method", "Official Arrival-Weighted State Modal Average (wt_avg_price)"),
             "farm_gate_modal_price": result.get("farm_gate_modal_price"),
             "farm_gate_range":       result.get("farm_gate_range"),
@@ -181,6 +254,8 @@ def predict(
             "recommendation_reason": result.get("recommendation_reason", ""),
             "advisory":              result.get("advisory") or {"decision": result.get("recommendation", "WAIT"), "reason": result.get("recommendation_reason", "")},
             "black_swan_warning":    result.get("black_swan_warning"),
+            "volatility_warning":    result.get("volatility_warning"),
+            "recent_cv_7":           result.get("recent_cv_7"),
             "storage_cost_pct":      result.get("storage_cost_pct"),
             "net_expected_change":   result.get("net_expected_change"),
             "decision_score":        result.get("decision_score"),
@@ -239,6 +314,7 @@ def predict(
                 "news_alignment":      result.get("news_intelligence", {}).get("forecast_alignment", "NEUTRAL"),
                 "market_signal":       result.get("news_intelligence", {}).get("market_signal", "NEUTRAL"),
                 "news_explanation":    result.get("news_intelligence", {}).get("advisory_explanation", ""),
+                "volatility_warning":  result.get("volatility_warning"),
             },
             "news_intelligence":       result.get("news_intelligence", {}),
         }

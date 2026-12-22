@@ -1,7 +1,7 @@
 {
   "job_name": "validate_models",
-  "timestamp": "2026-10-12T15:51:49.970940+00:00",
-  "execution_time_seconds": 0.15,
+  "timestamp": "2026-10-13T18:39:31.867550+00:00",
+  "execution_time_seconds": 0.69,
   "promoted_crops_count": 5,
   "rejected_crops_count": 0,
   "promoted_crops": [
@@ -16,22 +16,22 @@
     "rice": {
       "crop": "rice",
       "decision": "PROMOTE",
-      "reason": "Candidate passed all safety checks. Candidate MAE: 216.16 (Production: 216.16)",
-      "candidate_mae": 216.16,
-      "production_mae": 216.16,
+      "reason": "Candidate passed all safety checks. Candidate MAE: 216.24 (Production: 216.24)",
+      "candidate_mae": 216.24,
+      "production_mae": 216.24,
       "sample_30d_forecast_head": [
-        2608.91,
-        2606.27,
-        2605.13,
-        2609.31,
-        2614.46
+        2594.07,
+        2618.09,
+        2574.28,
+        2588.97,
+        2502.77
       ],
       "sample_30d_forecast_tail": [
-        2615.49,
-        2574.65,
-        2632.04,
-        2646.33,
-        2643.9
+        2412.51,
+        2398.74,
+        2395.53,
+        2409.2,
+        2409.2
       ],
       "checks": {
         "artifacts_exist": true,
@@ -44,9 +44,9 @@
     "wheat": {
       "crop": "wheat",
       "decision": "PROMOTE",
-      "reason": "Candidate passed all safety checks. Candidate MAE: 167.09 (Production: 167.09)",
-      "candidate_mae": 167.09,
-      "production_mae": 167.09,
+      "reason": "Candidate passed all safety checks. Candidate MAE: 167.15 (Production: 167.15)",
+      "candidate_mae": 167.15,
+      "production_mae": 167.15,
       "sample_30d_forecast_head": [
         2562.78,
         2560.12,
@@ -72,22 +72,22 @@
     "maize": {
       "crop": "maize",
       "decision": "PROMOTE",
-      "reason": "Candidate passed all safety checks. Candidate MAE: 133.72 (Production: 133.72)",
-      "candidate_mae": 133.72,
-      "production_mae": 133.72,
+      "reason": "Candidate passed all safety checks. Candidate MAE: 133.82 (Production: 133.82)",
+      "candidate_mae": 133.82,
+      "production_mae": 133.82,
       "sample_30d_forecast_head": [
-        2141.36,
-        2085.41,
-        2059.6,
-        2028.59,
-        2035.8
+        2288.74,
+        2285.34,
+        2270.06,
+        2275.63,
+        2303.0
       ],
       "sample_30d_forecast_tail": [
-        2072.88,
-        2079.85,
-        2092.66,
-        2066.78,
-        2060.63
+        2254.29,
+        2259.13,
+        2269.72,
+        2260.0,
+        2259.38
       ],
       "checks": {
         "artifacts_exist": true,
@@ -100,9 +100,9 @@
     "onion": {
       "crop": "onion",
       "decision": "PROMOTE",
-      "reason": "Candidate passed all safety checks. Candidate MAE: 278.94 (Production: 278.94)",
-      "candidate_mae": 278.94,
-      "production_mae": 278.94,
+      "reason": "Candidate passed all safety checks. Candidate MAE: 279.03 (Production: 279.03)",
+      "candidate_mae": 279.03,
+      "production_mae": 279.03,
       "sample_30d_forecast_head": [
         7382.61,
         7557.54,
@@ -128,9 +128,9 @@
     "potato": {
       "crop": "potato",
       "decision": "PROMOTE",
-      "reason": "Candidate passed all safety checks. Candidate MAE: 234.64 (Production: 234.64)",
-      "candidate_mae": 234.64,
-      "production_mae": 234.64,
+      "reason": "Candidate passed all safety checks. Candidate MAE: 234.9 (Production: 234.9)",
+      "candidate_mae": 234.9,
+      "production_mae": 234.9,
       "sample_30d_forecast_head": [
         5580.38,
         5386.6,

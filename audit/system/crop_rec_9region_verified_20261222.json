@@ -1,0 +1,822 @@
+{
+  "tests": [
+    {
+      "state": "Karnataka",
+      "district": "Mysuru",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Horse-gram",
+          82.0,
+          null
+        ],
+        [
+          "Finger Millet (Ragi)",
+          82.0,
+          null
+        ],
+        [
+          "Horse-Gram",
+          82.0,
+          null
+        ]
+      ],
+      "dupes": [
+        "horse-gram"
+      ],
+      "data_msg": false
+    },
+    {
+      "state": "Karnataka",
+      "district": "Mysuru",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Horse-gram",
+          82.0,
+          null
+        ],
+        [
+          "Horse-Gram",
+          82.0,
+          null
+        ],
+        [
+          "Sugarcane",
+          79.0,
+          null
+        ]
+      ],
+      "dupes": [
+        "horse-gram"
+      ],
+      "data_msg": false
+    },
+    {
+      "state": "Karnataka",
+      "district": "Mysuru",
+      "season": "Zaid",
+      "count": 5,
+      "top3": [
+        [
+          "Sugarcane",
+          79.0,
+          null
+        ],
+        [
+          "Finger Millet (Ragi)",
+          76.0,
+          null
+        ],
+        [
+          "Coconut",
+          76.0,
+          0.1998
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Karnataka",
+      "district": "Dakshina Kannada",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Arecanut",
+          82.0,
+          null
+        ],
+        [
+          "Rice",
+          78.8,
+          0.255
+        ],
+        [
+          "Horse-gram",
+          76.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Karnataka",
+      "district": "Dakshina Kannada",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Arecanut",
+          82.0,
+          null
+        ],
+        [
+          "Rice",
+          78.8,
+          0.255
+        ],
+        [
+          "Cashewnut",
+          74.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Karnataka",
+      "district": "Dakshina Kannada",
+      "season": "Zaid",
+      "count": 5,
+      "top3": [
+        [
+          "Arecanut",
+          82.0,
+          null
+        ],
+        [
+          "Rice",
+          75.8,
+          0.255
+        ],
+        [
+          "Cashewnut",
+          74.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Punjab",
+      "district": "Ludhiana",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Rice",
+          79.5,
+          0.27
+        ],
+        [
+          "Sugarcane",
+          79.0,
+          null
+        ],
+        [
+          "Groundnut",
+          70.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Punjab",
+      "district": "Ludhiana",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Wheat",
+          82.0,
+          null
+        ],
+        [
+          "Sugarcane",
+          79.0,
+          null
+        ],
+        [
+          "Barley",
+          74.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Punjab",
+      "district": "Ludhiana",
+      "season": "Zaid",
+      "count": 1,
+      "top3": [
+        [
+          "Sugarcane",
+          79.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Finger Millet (Ragi)",
+          82.0,
+          null
+        ],
+        [
+          "Pearl Millet (Bajra)",
+          82.0,
+          null
+        ],
+        [
+          "Soybean",
+          82.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Wheat",
+          82.0,
+          null
+        ],
+        [
+          "Sugarcane",
+          82.0,
+          null
+        ],
+        [
+          "Sorghum (Jowar)",
+          77.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "season": "Zaid",
+      "count": 5,
+      "top3": [
+        [
+          "Sugarcane",
+          82.0,
+          null
+        ],
+        [
+          "Groundnut",
+          76.0,
+          null
+        ],
+        [
+          "Sunflower",
+          68.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Kerala",
+      "district": "Ernakulam",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Arecanut",
+          79.0,
+          null
+        ],
+        [
+          "Rice",
+          75.8,
+          0.255
+        ],
+        [
+          "Black Pepper",
+          74.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Kerala",
+      "district": "Ernakulam",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Arecanut",
+          79.0,
+          null
+        ],
+        [
+          "Rice",
+          75.8,
+          0.255
+        ],
+        [
+          "Black Pepper",
+          74.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Kerala",
+      "district": "Ernakulam",
+      "season": "Zaid",
+      "count": 5,
+      "top3": [
+        [
+          "Arecanut",
+          79.0,
+          null
+        ],
+        [
+          "Rice",
+          75.8,
+          0.255
+        ],
+        [
+          "Black Pepper",
+          74.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Rajasthan",
+      "district": "Jaipur",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Pearl Millet (Bajra)",
+          82.0,
+          null
+        ],
+        [
+          "Groundnut",
+          82.0,
+          null
+        ],
+        [
+          "Onion",
+          79.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Rajasthan",
+      "district": "Jaipur",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Wheat",
+          82.0,
+          null
+        ],
+        [
+          "Barley",
+          77.0,
+          null
+        ],
+        [
+          "Rapeseed & Mustard",
+          77.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Rajasthan",
+      "district": "Jaipur",
+      "season": "Zaid",
+      "count": 1,
+      "top3": [
+        [
+          "Sugarcane",
+          73.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Assam",
+      "district": "Kamrup",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Rice",
+          79.5,
+          0.27
+        ],
+        [
+          "Arecanut",
+          79.0,
+          null
+        ],
+        [
+          "Sugarcane",
+          76.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Assam",
+      "district": "Kamrup",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Rice",
+          79.5,
+          0.27
+        ],
+        [
+          "Wheat",
+          79.0,
+          null
+        ],
+        [
+          "Arecanut",
+          79.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Assam",
+      "district": "Kamrup",
+      "season": "Zaid",
+      "count": 5,
+      "top3": [
+        [
+          "Rice",
+          79.5,
+          0.27
+        ],
+        [
+          "Arecanut",
+          79.0,
+          null
+        ],
+        [
+          "Other  Rabi Pulses",
+          74.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Mizoram",
+      "district": "Aizawl",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Sugarcane",
+          76.0,
+          null
+        ],
+        [
+          "Soybean",
+          73.0,
+          null
+        ],
+        [
+          "Sesame (Sesamum)",
+          68.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Mizoram",
+      "district": "Aizawl",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Sugarcane",
+          76.0,
+          null
+        ],
+        [
+          "Potato",
+          73.0,
+          null
+        ],
+        [
+          "Tobacco",
+          68.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Mizoram",
+      "district": "Aizawl",
+      "season": "Zaid",
+      "count": 3,
+      "top3": [
+        [
+          "Sugarcane",
+          76.0,
+          null
+        ],
+        [
+          "Other  Rabi Pulses",
+          65.0,
+          null
+        ],
+        [
+          "Coconut",
+          58.0,
+          0.1998
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Nagaland",
+      "district": "Kohima",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Soybean",
+          76.0,
+          null
+        ],
+        [
+          "Sugarcane",
+          73.0,
+          null
+        ],
+        [
+          "Groundnut",
+          73.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Nagaland",
+      "district": "Kohima",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Potato",
+          76.0,
+          null
+        ],
+        [
+          "Wheat",
+          73.0,
+          null
+        ],
+        [
+          "Peas & Beans (pulses)",
+          71.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Nagaland",
+      "district": "Kohima",
+      "season": "Zaid",
+      "count": 3,
+      "top3": [
+        [
+          "Sugarcane",
+          73.0,
+          null
+        ],
+        [
+          "Tea",
+          65.0,
+          null
+        ],
+        [
+          "Cardamom",
+          61.0,
+          null
+        ]
+      ],
+      "dupes": [],
+      "data_msg": false
+    },
+    {
+      "state": "Puducherry",
+      "district": "Puducherry",
+      "season": "Kharif",
+      "count": 5,
+      "top3": [
+        [
+          "Mango",
+          37.5,
+          0.3
+        ],
+        [
+          "Coffee",
+          29.2,
+          0.19
+        ],
+        [
+          "Coconut",
+          26.2,
+          0.15
+        ]
+      ],
+      "dupes": [],
+      "data_msg": true
+    },
+    {
+      "state": "Puducherry",
+      "district": "Puducherry",
+      "season": "Rabi",
+      "count": 5,
+      "top3": [
+        [
+          "Mango",
+          37.5,
+          0.3
+        ],
+        [
+          "Coffee",
+          29.2,
+          0.19
+        ],
+        [
+          "Coconut",
+          26.2,
+          0.15
+        ]
+      ],
+      "dupes": [],
+      "data_msg": true
+    },
+    {
+      "state": "Puducherry",
+      "district": "Puducherry",
+      "season": "Zaid",
+      "count": 5,
+      "top3": [
+        [
+          "Mango",
+          37.5,
+          0.3
+        ],
+        [
+          "Coffee",
+          29.2,
+          0.19
+        ],
+        [
+          "Coconut",
+          26.2,
+          0.15
+        ]
+      ],
+      "dupes": [],
+      "data_msg": true
+    }
+  ],
+  "dupes_found": 2,
+  "sensitivity_kharif_high_n_wet": [
+    [
+      "Rice",
+      92.0,
+      0.699
+    ],
+    [
+      "Sugarcane",
+      84.0,
+      null
+    ],
+    [
+      "Groundnut",
+      76.0,
+      null
+    ],
+    [
+      "Pearl Millet (Bajra)",
+      75.0,
+      null
+    ],
+    [
+      "Sesame (Sesamum)",
+      67.0,
+      null
+    ]
+  ],
+  "sensitivity_kharif_low_n_dry": [
+    [
+      "Sugarcane",
+      73.0,
+      null
+    ],
+    [
+      "Moth",
+      68.0,
+      0.7414
+    ],
+    [
+      "Groundnut",
+      65.0,
+      null
+    ],
+    [
+      "Pearl Millet (Bajra)",
+      64.0,
+      null
+    ],
+    [
+      "Pigeonpea (Arhar/Tur)",
+      62.5,
+      0.09
+    ]
+  ],
+  "sensitivity_rabi_default": [
+    [
+      "Wheat",
+      82.0,
+      null
+    ],
+    [
+      "Sugarcane",
+      79.0,
+      null
+    ],
+    [
+      "Barley",
+      74.0,
+      null
+    ],
+    [
+      "Rapeseed & Mustard",
+      74.0,
+      null
+    ],
+    [
+      "Peas & Beans (pulses)",
+      71.0,
+      null
+    ]
+  ],
+  "npk_weather_changed": true,
+  "season_changed_top_crop": true
+}

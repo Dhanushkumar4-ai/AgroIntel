@@ -1,15 +1,15 @@
 {
   "rice": {
     "Andhra Pradesh": {
-      "record_count": 2819,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2059.54,
+      "record_count": 2820,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2059.77,
       "status": "SUFFICIENT"
     },
     "Assam": {
-      "record_count": 883,
-      "date_range": "2019-01-02 to 2026-10-12",
-      "avg_price": 1384.14,
+      "record_count": 884,
+      "date_range": "2019-01-02 to 2026-10-13",
+      "avg_price": 1384.59,
       "status": "SUFFICIENT"
     },
     "Bihar": {
@@ -25,32 +25,32 @@
       "status": "LIMITED"
     },
     "Chhattisgarh": {
-      "record_count": 2835,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1822.75,
+      "record_count": 2836,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1822.92,
       "status": "SUFFICIENT"
     },
     "Delhi": {
-      "record_count": 1859,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 3199.02,
+      "record_count": 1860,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 3199.23,
       "status": "SUFFICIENT"
     },
     "Gujarat": {
-      "record_count": 2775,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1830.57,
+      "record_count": 2776,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1830.72,
       "status": "SUFFICIENT"
     },
     "Haryana": {
-      "record_count": 1457,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 3066.14,
+      "record_count": 1458,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 3065.74,
       "status": "SUFFICIENT"
     },
     "Himachal Pradesh": {
-      "record_count": 2,
-      "date_range": "2026-10-08 to 2026-10-12",
+      "record_count": 3,
+      "date_range": "2026-10-08 to 2026-10-13",
       "avg_price": 2441.0,
       "status": "LIMITED"
     },
@@ -61,9 +61,9 @@
       "status": "SUFFICIENT"
     },
     "Karnataka": {
-      "record_count": 2624,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2114.51,
+      "record_count": 2625,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2115.01,
       "status": "SUFFICIENT"
     },
     "Kerala": {
@@ -73,27 +73,27 @@
       "status": "SUFFICIENT"
     },
     "Keralam": {
-      "record_count": 2,
-      "date_range": "2026-10-08 to 2026-10-12",
-      "avg_price": 3093.55,
+      "record_count": 3,
+      "date_range": "2026-10-08 to 2026-10-13",
+      "avg_price": 3062.69,
       "status": "LIMITED"
     },
     "Madhya Pradesh": {
-      "record_count": 2761,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2219.6,
+      "record_count": 2762,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2220.03,
       "status": "SUFFICIENT"
     },
     "Maharashtra": {
-      "record_count": 2744,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2344.89,
+      "record_count": 2745,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2345.32,
       "status": "SUFFICIENT"
     },
     "Manipur": {
-      "record_count": 1408,
-      "date_range": "2019-01-02 to 2026-10-12",
-      "avg_price": 2944.3,
+      "record_count": 1409,
+      "date_range": "2019-01-02 to 2026-10-13",
+      "avg_price": 2944.34,
       "status": "SUFFICIENT"
     },
     "Meghalaya": {
@@ -109,63 +109,63 @@
       "status": "SUFFICIENT"
     },
     "Odisha": {
-      "record_count": 2810,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2043.84,
+      "record_count": 2811,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2043.98,
       "status": "SUFFICIENT"
     },
     "Puducherry": {
-      "record_count": 2013,
-      "date_range": "2019-01-02 to 2026-10-12",
-      "avg_price": 1790.78,
+      "record_count": 2014,
+      "date_range": "2019-01-02 to 2026-10-13",
+      "avg_price": 1790.92,
       "status": "SUFFICIENT"
     },
     "Punjab": {
-      "record_count": 1139,
-      "date_range": "2019-03-04 to 2026-10-12",
-      "avg_price": 2278.17,
+      "record_count": 1140,
+      "date_range": "2019-03-04 to 2026-10-13",
+      "avg_price": 2278.33,
       "status": "SUFFICIENT"
     },
     "Rajasthan": {
-      "record_count": 2291,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2812.64,
+      "record_count": 2292,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2813.01,
       "status": "SUFFICIENT"
     },
     "Tamil Nadu": {
-      "record_count": 2790,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1883.13,
+      "record_count": 2791,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1883.53,
       "status": "SUFFICIENT"
     },
     "Telangana": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2050.59,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2050.76,
       "status": "SUFFICIENT"
     },
     "Tripura": {
-      "record_count": 1783,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1949.21,
+      "record_count": 1784,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1949.33,
       "status": "SUFFICIENT"
     },
     "Uttar Pradesh": {
-      "record_count": 2833,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1993.41,
+      "record_count": 2834,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1993.7,
       "status": "SUFFICIENT"
     },
     "Uttarakhand": {
-      "record_count": 1829,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2106.35,
+      "record_count": 1830,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2106.37,
       "status": "SUFFICIENT"
     },
     "West Bengal": {
-      "record_count": 2835,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2059.73,
+      "record_count": 2836,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2059.88,
       "status": "SUFFICIENT"
     }
   },
@@ -177,33 +177,33 @@
       "status": "SUFFICIENT"
     },
     "Bihar": {
-      "record_count": 1487,
-      "date_range": "2022-01-03 to 2026-10-12",
-      "avg_price": 2731.12,
+      "record_count": 1488,
+      "date_range": "2022-01-03 to 2026-10-13",
+      "avg_price": 2731.06,
       "status": "SUFFICIENT"
     },
     "Chhattisgarh": {
-      "record_count": 2698,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2137.29,
+      "record_count": 2699,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2137.42,
       "status": "SUFFICIENT"
     },
     "Delhi": {
-      "record_count": 1852,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2658.54,
+      "record_count": 1853,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2658.62,
       "status": "SUFFICIENT"
     },
     "Gujarat": {
-      "record_count": 2735,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2371.89,
+      "record_count": 2736,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2372.05,
       "status": "SUFFICIENT"
     },
     "Haryana": {
-      "record_count": 1213,
-      "date_range": "2019-01-21 to 2026-10-12",
-      "avg_price": 2435.15,
+      "record_count": 1214,
+      "date_range": "2019-01-21 to 2026-10-13",
+      "avg_price": 2435.29,
       "status": "SUFFICIENT"
     },
     "Jharkhand": {
@@ -213,9 +213,9 @@
       "status": "SUFFICIENT"
     },
     "Karnataka": {
-      "record_count": 2535,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2899.83,
+      "record_count": 2536,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2900.22,
       "status": "SUFFICIENT"
     },
     "Kerala": {
@@ -225,20 +225,20 @@
       "status": "SUFFICIENT"
     },
     "Madhya Pradesh": {
-      "record_count": 2832,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2310.23,
+      "record_count": 2833,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2310.33,
       "status": "SUFFICIENT"
     },
     "Maharashtra": {
-      "record_count": 2827,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2397.2,
+      "record_count": 2828,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2397.59,
       "status": "SUFFICIENT"
     },
     "Nagaland": {
-      "record_count": 2,
-      "date_range": "2026-10-08 to 2026-10-12",
+      "record_count": 3,
+      "date_range": "2026-10-08 to 2026-10-13",
       "avg_price": 2550.0,
       "status": "LIMITED"
     },
@@ -249,47 +249,47 @@
       "status": "SUFFICIENT"
     },
     "Punjab": {
-      "record_count": 1075,
-      "date_range": "2019-01-07 to 2026-10-12",
-      "avg_price": 2649.24,
+      "record_count": 1076,
+      "date_range": "2019-01-07 to 2026-10-13",
+      "avg_price": 2649.27,
       "status": "SUFFICIENT"
     },
     "Rajasthan": {
-      "record_count": 2823,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2315.62,
+      "record_count": 2824,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2315.75,
       "status": "SUFFICIENT"
     },
     "Telangana": {
-      "record_count": 959,
-      "date_range": "2019-03-09 to 2026-10-12",
-      "avg_price": 2333.14,
+      "record_count": 960,
+      "date_range": "2019-03-09 to 2026-10-13",
+      "avg_price": 2333.42,
       "status": "SUFFICIENT"
     },
     "Uttar Pradesh": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2274.7,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2274.8,
       "status": "SUFFICIENT"
     },
     "Uttarakhand": {
-      "record_count": 1600,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2217.95,
+      "record_count": 1601,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2218.18,
       "status": "SUFFICIENT"
     },
     "West Bengal": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2326.09,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2326.25,
       "status": "SUFFICIENT"
     }
   },
   "maize": {
     "Andhra Pradesh": {
-      "record_count": 2588,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1938.52,
+      "record_count": 2589,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1938.7,
       "status": "SUFFICIENT"
     },
     "Arunachal Pradesh": {
@@ -299,33 +299,33 @@
       "status": "LIMITED"
     },
     "Assam": {
-      "record_count": 905,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1805.6,
+      "record_count": 906,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1805.65,
       "status": "SUFFICIENT"
     },
     "Bihar": {
-      "record_count": 827,
-      "date_range": "2022-01-06 to 2026-10-12",
-      "avg_price": 1955.57,
+      "record_count": 828,
+      "date_range": "2022-01-06 to 2026-10-13",
+      "avg_price": 1955.26,
       "status": "SUFFICIENT"
     },
     "Chhattisgarh": {
-      "record_count": 2809,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1836.86,
+      "record_count": 2810,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1836.95,
       "status": "SUFFICIENT"
     },
     "Delhi": {
-      "record_count": 893,
-      "date_range": "2019-01-03 to 2026-10-12",
-      "avg_price": 2716.28,
+      "record_count": 894,
+      "date_range": "2019-01-03 to 2026-10-13",
+      "avg_price": 2715.79,
       "status": "SUFFICIENT"
     },
     "Gujarat": {
-      "record_count": 2589,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2124.46,
+      "record_count": 2590,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2124.6,
       "status": "SUFFICIENT"
     },
     "Haryana": {
@@ -341,21 +341,21 @@
       "status": "SUFFICIENT"
     },
     "Karnataka": {
-      "record_count": 2767,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2033.27,
+      "record_count": 2768,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2033.43,
       "status": "SUFFICIENT"
     },
     "Madhya Pradesh": {
-      "record_count": 2781,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1892.39,
+      "record_count": 2782,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1892.37,
       "status": "SUFFICIENT"
     },
     "Maharashtra": {
-      "record_count": 2817,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1966.84,
+      "record_count": 2818,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1966.93,
       "status": "SUFFICIENT"
     },
     "Manipur": {
@@ -377,9 +377,9 @@
       "status": "SUFFICIENT"
     },
     "Odisha": {
-      "record_count": 2498,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1849.03,
+      "record_count": 2499,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1849.39,
       "status": "SUFFICIENT"
     },
     "Puducherry": {
@@ -389,27 +389,27 @@
       "status": "SUFFICIENT"
     },
     "Punjab": {
-      "record_count": 1432,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2199.06,
+      "record_count": 1433,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2199.24,
       "status": "SUFFICIENT"
     },
     "Rajasthan": {
-      "record_count": 2700,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2077.16,
+      "record_count": 2701,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2077.15,
       "status": "SUFFICIENT"
     },
     "Tamil Nadu": {
-      "record_count": 2784,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2247.75,
+      "record_count": 2785,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2247.87,
       "status": "SUFFICIENT"
     },
     "Telangana": {
-      "record_count": 2590,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2018.45,
+      "record_count": 2591,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2018.61,
       "status": "SUFFICIENT"
     },
     "Tripura": {
@@ -419,9 +419,9 @@
       "status": "LIMITED"
     },
     "Uttar Pradesh": {
-      "record_count": 2831,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2035.28,
+      "record_count": 2832,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2035.33,
       "status": "SUFFICIENT"
     },
     "Uttarakhand": {
@@ -431,9 +431,9 @@
       "status": "SUFFICIENT"
     },
     "West Bengal": {
-      "record_count": 2,
-      "date_range": "2026-10-08 to 2026-10-12",
-      "avg_price": 2498.64,
+      "record_count": 3,
+      "date_range": "2026-10-08 to 2026-10-13",
+      "avg_price": 2498.19,
       "status": "LIMITED"
     }
   },
@@ -445,69 +445,69 @@
       "status": "SUFFICIENT"
     },
     "Andhra Pradesh": {
-      "record_count": 2327,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2538.9,
+      "record_count": 2328,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2539.25,
       "status": "SUFFICIENT"
     },
     "Assam": {
-      "record_count": 1055,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2967.29,
+      "record_count": 1056,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2969.44,
       "status": "SUFFICIENT"
     },
     "Bihar": {
-      "record_count": 1686,
-      "date_range": "2021-11-16 to 2026-10-12",
-      "avg_price": 2998.96,
+      "record_count": 1687,
+      "date_range": "2021-11-16 to 2026-10-13",
+      "avg_price": 2999.68,
       "status": "SUFFICIENT"
     },
     "Chandigarh": {
-      "record_count": 1510,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2011.68,
+      "record_count": 1511,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2012.77,
       "status": "SUFFICIENT"
     },
     "Chhattisgarh": {
-      "record_count": 2744,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2276.82,
+      "record_count": 2745,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2277.38,
       "status": "SUFFICIENT"
     },
     "Delhi": {
-      "record_count": 2628,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1961.86,
+      "record_count": 2629,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1962.47,
       "status": "SUFFICIENT"
     },
     "Goa": {
-      "record_count": 2176,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2073.35,
+      "record_count": 2177,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2073.83,
       "status": "SUFFICIENT"
     },
     "Gujarat": {
-      "record_count": 2815,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1891.05,
+      "record_count": 2816,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1891.7,
       "status": "SUFFICIENT"
     },
     "Haryana": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2069.12,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2069.74,
       "status": "SUFFICIENT"
     },
     "Himachal Pradesh": {
-      "record_count": 2821,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2804.53,
+      "record_count": 2822,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2805.15,
       "status": "SUFFICIENT"
     },
     "Jammu and Kashmir": {
-      "record_count": 2412,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2703.09,
+      "record_count": 2413,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2704.02,
       "status": "SUFFICIENT"
     },
     "Jharkhand": {
@@ -517,9 +517,9 @@
       "status": "SUFFICIENT"
     },
     "Karnataka": {
-      "record_count": 2776,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2280.86,
+      "record_count": 2777,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2281.33,
       "status": "SUFFICIENT"
     },
     "Kerala": {
@@ -529,33 +529,33 @@
       "status": "SUFFICIENT"
     },
     "Keralam": {
-      "record_count": 2,
-      "date_range": "2026-10-08 to 2026-10-12",
-      "avg_price": 6544.01,
+      "record_count": 3,
+      "date_range": "2026-10-08 to 2026-10-13",
+      "avg_price": 6488.76,
       "status": "LIMITED"
     },
     "Madhya Pradesh": {
-      "record_count": 2822,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1499.76,
+      "record_count": 2823,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1500.12,
       "status": "SUFFICIENT"
     },
     "Maharashtra": {
-      "record_count": 2805,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1766.75,
+      "record_count": 2806,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1767.25,
       "status": "SUFFICIENT"
     },
     "Manipur": {
-      "record_count": 1416,
-      "date_range": "2019-01-02 to 2026-10-12",
-      "avg_price": 5226.39,
+      "record_count": 1417,
+      "date_range": "2019-01-02 to 2026-10-13",
+      "avg_price": 5227.43,
       "status": "SUFFICIENT"
     },
     "Meghalaya": {
-      "record_count": 932,
-      "date_range": "2019-01-03 to 2026-10-12",
-      "avg_price": 6472.69,
+      "record_count": 933,
+      "date_range": "2019-01-03 to 2026-10-13",
+      "avg_price": 6472.63,
       "status": "SUFFICIENT"
     },
     "Mizoram": {
@@ -565,63 +565,63 @@
       "status": "SUFFICIENT"
     },
     "Nagaland": {
-      "record_count": 1129,
-      "date_range": "2019-01-04 to 2026-10-12",
-      "avg_price": 5732.21,
+      "record_count": 1130,
+      "date_range": "2019-01-04 to 2026-10-13",
+      "avg_price": 5730.41,
       "status": "SUFFICIENT"
     },
     "Odisha": {
-      "record_count": 2835,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 3237.39,
+      "record_count": 2836,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 3237.62,
       "status": "SUFFICIENT"
     },
     "Punjab": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2258.23,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2258.75,
       "status": "SUFFICIENT"
     },
     "Rajasthan": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1872.95,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1873.46,
       "status": "SUFFICIENT"
     },
     "Tamil Nadu": {
-      "record_count": 869,
-      "date_range": "2023-08-17 to 2026-10-12",
-      "avg_price": 5741.92,
+      "record_count": 870,
+      "date_range": "2023-08-17 to 2026-10-13",
+      "avg_price": 5742.03,
       "status": "SUFFICIENT"
     },
     "Telangana": {
-      "record_count": 2719,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2204.43,
+      "record_count": 2720,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2204.87,
       "status": "SUFFICIENT"
     },
     "Tripura": {
-      "record_count": 2827,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 3828.45,
+      "record_count": 2828,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 3828.78,
       "status": "SUFFICIENT"
     },
     "Uttar Pradesh": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2099.94,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2100.31,
       "status": "SUFFICIENT"
     },
     "Uttarakhand": {
-      "record_count": 2813,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1965.85,
+      "record_count": 2814,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1966.33,
       "status": "SUFFICIENT"
     },
     "West Bengal": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2747.92,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2748.51,
       "status": "SUFFICIENT"
     }
   },
@@ -633,69 +633,69 @@
       "status": "SUFFICIENT"
     },
     "Andhra Pradesh": {
-      "record_count": 1238,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2148.73,
+      "record_count": 1239,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2148.21,
       "status": "SUFFICIENT"
     },
     "Assam": {
-      "record_count": 1095,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2129.93,
+      "record_count": 1096,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2129.2,
       "status": "SUFFICIENT"
     },
     "Bihar": {
-      "record_count": 1692,
-      "date_range": "2021-11-16 to 2026-10-12",
-      "avg_price": 1968.51,
+      "record_count": 1693,
+      "date_range": "2021-11-16 to 2026-10-13",
+      "avg_price": 1968.02,
       "status": "SUFFICIENT"
     },
     "Chandigarh": {
-      "record_count": 1547,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1020.96,
+      "record_count": 1548,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1021.07,
       "status": "SUFFICIENT"
     },
     "Chhattisgarh": {
-      "record_count": 2787,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1902.4,
+      "record_count": 2788,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1902.19,
       "status": "SUFFICIENT"
     },
     "Delhi": {
-      "record_count": 2743,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1451.0,
+      "record_count": 2744,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1450.88,
       "status": "SUFFICIENT"
     },
     "Goa": {
-      "record_count": 2143,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1859.31,
+      "record_count": 2144,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1859.17,
       "status": "SUFFICIENT"
     },
     "Gujarat": {
-      "record_count": 2816,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1749.4,
+      "record_count": 2817,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1749.19,
       "status": "SUFFICIENT"
     },
     "Haryana": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1308.88,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1308.73,
       "status": "SUFFICIENT"
     },
     "Himachal Pradesh": {
-      "record_count": 2832,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1780.13,
+      "record_count": 2833,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1780.01,
       "status": "SUFFICIENT"
     },
     "Jammu and Kashmir": {
-      "record_count": 2458,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1808.27,
+      "record_count": 2459,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1807.92,
       "status": "SUFFICIENT"
     },
     "Jharkhand": {
@@ -705,9 +705,9 @@
       "status": "SUFFICIENT"
     },
     "Karnataka": {
-      "record_count": 2799,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2007.53,
+      "record_count": 2800,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2007.42,
       "status": "SUFFICIENT"
     },
     "Kerala": {
@@ -717,33 +717,33 @@
       "status": "SUFFICIENT"
     },
     "Keralam": {
-      "record_count": 2,
-      "date_range": "2026-10-08 to 2026-10-12",
-      "avg_price": 3390.88,
+      "record_count": 3,
+      "date_range": "2026-10-08 to 2026-10-13",
+      "avg_price": 3372.01,
       "status": "LIMITED"
     },
     "Madhya Pradesh": {
-      "record_count": 2814,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1260.51,
+      "record_count": 2815,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1260.32,
       "status": "SUFFICIENT"
     },
     "Maharashtra": {
-      "record_count": 2813,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1757.44,
+      "record_count": 2814,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1757.19,
       "status": "SUFFICIENT"
     },
     "Manipur": {
-      "record_count": 1443,
-      "date_range": "2019-01-02 to 2026-10-12",
-      "avg_price": 3034.21,
+      "record_count": 1444,
+      "date_range": "2019-01-02 to 2026-10-13",
+      "avg_price": 3033.65,
       "status": "SUFFICIENT"
     },
     "Meghalaya": {
-      "record_count": 1950,
-      "date_range": "2019-01-03 to 2026-10-12",
-      "avg_price": 3293.94,
+      "record_count": 1951,
+      "date_range": "2019-01-03 to 2026-10-13",
+      "avg_price": 3293.08,
       "status": "SUFFICIENT"
     },
     "Mizoram": {
@@ -753,63 +753,63 @@
       "status": "SUFFICIENT"
     },
     "Nagaland": {
-      "record_count": 2056,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 3480.43,
+      "record_count": 2057,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 3479.78,
       "status": "SUFFICIENT"
     },
     "Odisha": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2317.41,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2317.3,
       "status": "SUFFICIENT"
     },
     "Punjab": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1208.95,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1208.71,
       "status": "SUFFICIENT"
     },
     "Rajasthan": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1355.58,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1355.35,
       "status": "SUFFICIENT"
     },
     "Tamil Nadu": {
-      "record_count": 839,
-      "date_range": "2024-06-18 to 2026-10-12",
-      "avg_price": 4875.59,
+      "record_count": 840,
+      "date_range": "2024-06-18 to 2026-10-13",
+      "avg_price": 4874.43,
       "status": "SUFFICIENT"
     },
     "Telangana": {
-      "record_count": 2714,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2064.56,
+      "record_count": 2715,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2064.31,
       "status": "SUFFICIENT"
     },
     "Tripura": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 2520.71,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 2520.4,
       "status": "SUFFICIENT"
     },
     "Uttar Pradesh": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1301.76,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1301.49,
       "status": "SUFFICIENT"
     },
     "Uttarakhand": {
-      "record_count": 2831,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1143.4,
+      "record_count": 2832,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1143.31,
       "status": "SUFFICIENT"
     },
     "West Bengal": {
-      "record_count": 2836,
-      "date_range": "2019-01-01 to 2026-10-12",
-      "avg_price": 1710.16,
+      "record_count": 2837,
+      "date_range": "2019-01-01 to 2026-10-13",
+      "avg_price": 1709.83,
       "status": "SUFFICIENT"
     }
   }

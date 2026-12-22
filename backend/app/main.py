@@ -55,24 +55,35 @@ async def lifespan(app: FastAPI):
         app.state.model_registry = {}
         logger.warning(f"Model registry not found at {registry_path}. Run training first.")
 
-    # Background Scheduler Task
+    # Startup-aware, lock-protected Background Data Synchronization (no model retraining here)
     scheduler_task = None
-    if os.getenv("ENABLE_DAILY_SCHEDULER", "false").lower() in ("true", "1", "yes"):
-        async def _background_daily_worker():
-            from app.jobs.daily_pipeline import DailyPipelineRunner
-            logger.info("Background Daily Update Scheduler started.")
-            while True:
+    enable_startup_sync = os.getenv("ENABLE_STARTUP_SYNC", "true").lower() in ("true", "1", "yes")
+    enable_scheduler = os.getenv("ENABLE_DAILY_SCHEDULER", "false").lower() in ("true", "1", "yes")
+    if enable_startup_sync or enable_scheduler:
+        from app.jobs.sync_manager import acquire_scheduler_lock, release_scheduler_lock, run_data_sync
+        if acquire_scheduler_lock():
+            async def _background_sync_worker():
+                logger.info("Background Data Sync Manager started (data collection only; non-blocking).")
                 try:
-                    # Run daily interval (every 24 hours = 86400s)
-                    await asyncio.sleep(86400)
-                    logger.info("Scheduled background trigger: Running Daily Pipeline...")
-                    await asyncio.to_thread(DailyPipelineRunner.run_daily_pipeline)
+                    if enable_startup_sync:
+                        # Non-blocking immediate freshness check on startup
+                        await asyncio.sleep(3)
+                        logger.info("Startup freshness check: synchronizing stale subsystems if needed...")
+                        res = await asyncio.to_thread(run_data_sync, None, False)
+                        logger.info(f"Startup sync check finished: {res.get('status')}")
+                    while enable_scheduler:
+                        await asyncio.sleep(86400)
+                        logger.info("Scheduled daily trigger: synchronizing stale data subsystems...")
+                        res = await asyncio.to_thread(run_data_sync, None, False)
+                        logger.info(f"Daily sync finished: {res.get('status')}")
                 except asyncio.CancelledError:
-                    break
+                    pass
                 except Exception as e:
-                    logger.error(f"Error in background daily worker: {e}")
+                    logger.error(f"Error in background sync worker: {e}")
+                finally:
+                    release_scheduler_lock()
 
-        scheduler_task = asyncio.create_task(_background_daily_worker())
+            scheduler_task = asyncio.create_task(_background_sync_worker())
 
     yield
 

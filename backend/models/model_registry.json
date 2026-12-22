@@ -1,22 +1,22 @@
 {
-  "system_version": "4.2.0",
-  "last_updated": "2026-10-12T15:51:49.971443+00:00",
+  "system_version": "4.4.0",
+  "last_updated": "2026-12-22T14:37:46.171221+00:00",
   "registry": {
     "wheat": {
       "crop": "wheat",
-      "production_model": "state_aware_xgboost",
-      "model_version": "v_20261012",
-      "training_timestamp": "2026-10-12T15:51:47.608026+00:00",
-      "holdout_mae": 167.09,
-      "holdout_rmse": 437.27,
-      "holdout_r2": 0.4889,
+      "production_model": "state_aware_residual_return_xgboost",
+      "model_version": "v_20261222_residual_return",
+      "training_timestamp": "2026-12-22T14:37:46.171221+00:00",
+      "holdout_mae": 53.6,
+      "holdout_rmse": 110.52,
+      "holdout_r2": 0.9715,
       "forecast_horizon_days": 30,
       "state_aware": true,
       "multi_horizon_metrics": {
-        "1_day_mae": 167.09,
-        "7_day_mae": 175.44,
-        "15_day_mae": 187.14,
-        "30_day_mae": 208.86
+        "1_day_mae": 167.15,
+        "7_day_mae": 175.51,
+        "15_day_mae": 187.21,
+        "30_day_mae": 208.94
       },
       "model_file_path": "models/xgboost_state_wheat.pkl",
       "lstm_availability": true,
@@ -38,25 +38,29 @@
         "rmse": 55.08,
         "sample_count": 60
       },
-      "benchmark_outperformed": false,
+      "benchmark_outperformed": true,
       "national_test_samples": 60,
-      "state_test_samples": 15522
+      "state_test_samples": 5725,
+      "holdout_mape": 1.76,
+      "price_range_lagged_shift1": true,
+      "max_training_date": "2026-12-22",
+      "beats_persistence_1d": true
     },
     "rice": {
       "crop": "rice",
-      "production_model": "state_aware_xgboost",
-      "model_version": "v_20261012",
-      "training_timestamp": "2026-10-12T15:51:47.032690+00:00",
-      "holdout_mae": 216.16,
-      "holdout_rmse": 876.25,
-      "holdout_r2": 0.4433,
+      "production_model": "state_aware_residual_return_xgboost",
+      "model_version": "v_20261222_residual_return",
+      "training_timestamp": "2026-12-22T14:37:46.171221+00:00",
+      "holdout_mae": 53.73,
+      "holdout_rmse": 144.19,
+      "holdout_r2": 0.9385,
       "forecast_horizon_days": 30,
       "state_aware": true,
       "multi_horizon_metrics": {
-        "1_day_mae": 216.16,
-        "7_day_mae": 226.97,
-        "15_day_mae": 242.1,
-        "30_day_mae": 270.2
+        "1_day_mae": 216.24,
+        "7_day_mae": 227.05,
+        "15_day_mae": 242.19,
+        "30_day_mae": 270.3
       },
       "model_file_path": "models/xgboost_state_rice.pkl",
       "lstm_availability": true,
@@ -78,25 +82,29 @@
         "rmse": 39.46,
         "sample_count": 60
       },
-      "benchmark_outperformed": true,
+      "benchmark_outperformed": false,
       "national_test_samples": 60,
-      "state_test_samples": 21873
+      "state_test_samples": 7825,
+      "holdout_mape": 1.94,
+      "price_range_lagged_shift1": true,
+      "max_training_date": "2026-12-22",
+      "beats_persistence_1d": true
     },
     "maize": {
       "crop": "maize",
-      "production_model": "state_aware_xgboost",
-      "model_version": "v_20261012",
-      "training_timestamp": "2026-10-12T15:51:48.233415+00:00",
-      "holdout_mae": 133.72,
-      "holdout_rmse": 350.8,
-      "holdout_r2": 0.89,
+      "production_model": "state_aware_residual_return_xgboost",
+      "model_version": "v_20261222_residual_return",
+      "training_timestamp": "2026-12-22T14:37:46.171221+00:00",
+      "holdout_mae": 49.15,
+      "holdout_rmse": 82.43,
+      "holdout_r2": 0.9718,
       "forecast_horizon_days": 30,
       "state_aware": true,
       "multi_horizon_metrics": {
-        "1_day_mae": 133.72,
-        "7_day_mae": 140.41,
-        "15_day_mae": 149.77,
-        "30_day_mae": 167.15
+        "1_day_mae": 133.82,
+        "7_day_mae": 140.51,
+        "15_day_mae": 149.88,
+        "30_day_mae": 167.27
       },
       "model_file_path": "models/xgboost_state_maize.pkl",
       "lstm_availability": true,
@@ -120,23 +128,27 @@
       },
       "benchmark_outperformed": false,
       "national_test_samples": 60,
-      "state_test_samples": 18386
+      "state_test_samples": 6647,
+      "holdout_mape": 1.96,
+      "price_range_lagged_shift1": true,
+      "max_training_date": "2026-12-22",
+      "beats_persistence_1d": true
     },
     "potato": {
       "crop": "potato",
-      "production_model": "state_aware_xgboost",
-      "model_version": "v_20261012",
-      "training_timestamp": "2026-10-12T15:51:49.809321+00:00",
-      "holdout_mae": 234.64,
-      "holdout_rmse": 738.95,
-      "holdout_r2": 0.7061,
+      "production_model": "state_aware_residual_return_xgboost",
+      "model_version": "v_20261222_residual_return",
+      "training_timestamp": "2026-12-22T14:37:46.171221+00:00",
+      "holdout_mae": 90.24,
+      "holdout_rmse": 152.1,
+      "holdout_r2": 0.9829,
       "forecast_horizon_days": 30,
       "state_aware": true,
       "multi_horizon_metrics": {
-        "1_day_mae": 234.64,
-        "7_day_mae": 246.37,
-        "15_day_mae": 262.8,
-        "30_day_mae": 293.3
+        "1_day_mae": 234.9,
+        "7_day_mae": 246.65,
+        "15_day_mae": 263.09,
+        "30_day_mae": 293.62
       },
       "model_file_path": "models/xgboost_state_potato.pkl",
       "lstm_availability": true,
@@ -158,25 +170,29 @@
         "rmse": 117.41,
         "sample_count": 60
       },
-      "benchmark_outperformed": false,
+      "benchmark_outperformed": true,
       "national_test_samples": 60,
-      "state_test_samples": 27830
+      "state_test_samples": 9808,
+      "holdout_mape": 4.33,
+      "price_range_lagged_shift1": true,
+      "max_training_date": "2026-12-22",
+      "beats_persistence_1d": true
     },
     "onion": {
       "crop": "onion",
-      "production_model": "state_aware_xgboost",
-      "model_version": "v_20261012",
-      "training_timestamp": "2026-10-12T15:51:49.075010+00:00",
-      "holdout_mae": 278.94,
-      "holdout_rmse": 520.82,
-      "holdout_r2": 0.8993,
+      "production_model": "state_aware_residual_return_xgboost",
+      "model_version": "v_20261222_residual_return",
+      "training_timestamp": "2026-12-22T14:37:46.171221+00:00",
+      "holdout_mae": 205.42,
+      "holdout_rmse": 297.04,
+      "holdout_r2": 0.9687,
       "forecast_horizon_days": 30,
       "state_aware": true,
       "multi_horizon_metrics": {
-        "1_day_mae": 278.94,
-        "7_day_mae": 292.89,
-        "15_day_mae": 312.41,
-        "30_day_mae": 348.68
+        "1_day_mae": 279.03,
+        "7_day_mae": 292.98,
+        "15_day_mae": 312.51,
+        "30_day_mae": 348.79
       },
       "model_file_path": "models/xgboost_state_onion.pkl",
       "lstm_availability": true,
@@ -200,7 +216,13 @@
       },
       "benchmark_outperformed": false,
       "national_test_samples": 60,
-      "state_test_samples": 27564
+      "state_test_samples": 10014,
+      "holdout_mape": 5.71,
+      "price_range_lagged_shift1": true,
+      "max_training_date": "2026-12-22",
+      "beats_persistence_1d": true
     }
-  }
+  },
+  "leak_free_price_range_shift1": true,
+  "model_mode": "scale_invariant_residual_return_xgboost"
 }
